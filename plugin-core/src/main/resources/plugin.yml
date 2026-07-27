@@ -3,7 +3,7 @@ version: ${version}
 main: com.novarig.NovaRigPlugin
 api-version: "1.21"
 authors: [NovaRig]
-description: Asteroid SkyBlock economy — Phase 2
+description: Asteroid SkyBlock economy — Phase 3
 website: https://github.com/askirya/NovaRig
 
 commands:
@@ -27,12 +27,12 @@ commands:
     usage: /spawn
     permission: novarig.command
   shield:
-    description: Show asteroid shield status
-    usage: /shield
+    description: Asteroid shield on|off|status (raids require OFF)
+    usage: /shield [status|on|off]
     permission: novarig.command
   auction:
-    description: Player auction terminal
-    usage: /auction <list|sell|buy>
+    description: Player auction terminal + buy orders
+    usage: /auction <list|sell|buy|buyorder|fulfill>
     aliases: [ah]
     permission: novarig.command
   npc:
@@ -40,14 +40,23 @@ commands:
     usage: /npc <info|sell>
     permission: novarig.command
   store:
-    description: Astral Credits store stub
-    usage: /store
+    description: Astral Credits store / Pass
+    usage: /store [info|buy]
     permission: novarig.command
   belt:
     description: Enter Debris Field belt
     usage: /belt [enter|leave]
     aliases: [debris]
     permission: novarig.command
+  corp:
+    description: Corporation create/invite/warehouse/bank
+    usage: /corp <info|create|invite|join|leave|deposit|withdraw>
+    aliases: [corporation]
+    permission: novarig.command
+  raid:
+    description: Opt-in island raids
+    usage: /raid <list|start>
+    permission: novarig.raid
 
 permissions:
   novarig.command:
@@ -57,8 +66,8 @@ permissions:
     description: Admin economy and item tools
     default: op
   novarig.raid:
-    description: Future raid participation
-    default: false
+    description: Participate in opt-in raids (shield OFF targets)
+    default: true
   novarig.admin.*:
     description: All admin nodes
     default: op

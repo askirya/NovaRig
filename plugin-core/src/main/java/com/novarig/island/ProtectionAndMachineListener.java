@@ -2,6 +2,7 @@ package com.novarig.island;
 
 import com.novarig.generator.GeneratorService;
 import com.novarig.notify.SystemNotify;
+import com.novarig.raid.RaidService;
 import com.novarig.resource.CustomItems;
 import com.novarig.resource.ItemKeys;
 import com.novarig.tutorial.TutorialService;
@@ -28,6 +29,7 @@ public final class ProtectionAndMachineListener implements Listener {
     private final SystemNotify notify;
     private final TutorialService tutorial;
     private final GeneratorGui generatorGui;
+    private final RaidService raids;
 
     public ProtectionAndMachineListener(
             IslandService islands,
@@ -36,7 +38,8 @@ public final class ProtectionAndMachineListener implements Listener {
             CustomItems items,
             SystemNotify notify,
             TutorialService tutorial,
-            GeneratorGui generatorGui
+            GeneratorGui generatorGui,
+            RaidService raids
     ) {
         this.islands = islands;
         this.generators = generators;
@@ -45,6 +48,7 @@ public final class ProtectionAndMachineListener implements Listener {
         this.notify = notify;
         this.tutorial = tutorial;
         this.generatorGui = generatorGui;
+        this.raids = raids;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -133,7 +137,17 @@ public final class ProtectionAndMachineListener implements Listener {
         }
         generators.at(event.getClickedBlock()).ifPresent(g -> {
             event.setCancelled(true);
-            generatorGui.open(event.getPlayer(), g.id());
+            Player player = event.getPlayer();
+            if (g.ownerId().equals(player.getUniqueId()) || player.hasPermission("novarig.admin")) {
+                generatorGui.open(player, g.id());
+                return;
+            }
+            var island = islands.find(g.ownerId());
+            if (island.isPresent() && !island.get().shieldOn()) {
+                raids.trySteal(player, g.id());
+            } else {
+                notify.warn(player, "Shield protects this generator — owner must /shield off");
+            }
         });
     }
 }

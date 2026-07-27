@@ -5,8 +5,8 @@
 
 ## Статус
 
-**Phase 2 — power & belts** в коде.  
-Fusion + deuterium, energy priorities, RTG, Debris Field (`/belt`), 4 биома.
+**Phase 3 — social / seasons** в коде.  
+Корпорации, opt-in рейды, auction escrow, Astral Pass (без emit%), сезон `seasons.yml`, метеоры.
 
 ## Документация
 
@@ -43,9 +43,9 @@ docker compose up -d postgres
 # 5) Старт сервера → /novarig ping , /is home , /nova
 ```
 
-Полезные команды: `/belt`, `/nova power`, `/is biome ICE`, `/novarig give fusion`.
+Полезные команды: `/corp`, `/raid`, `/store buy`, `/auction buyorder`, `/shield off`, `/belt`.
 
-При обновлении удалите старые `plugins/NovaRig/{economy,generators,islands}.yml`, чтобы подтянуть defaults.
+При обновлении удалите старые `plugins/NovaRig/{economy,generators,islands,seasons}.yml`, чтобы подтянуть defaults.
 
 Без Postgres (только smoke, данные в RAM):
 
@@ -66,7 +66,7 @@ database:
 - Донат **не** даёт `%` к добыче `$NOVA`.
 - Валюта разделена на **bound** (`bNOVA`) и **liquid** (`NOVA`).
 - Рейды — opt-in, не рандомный сбой щита.
-- Кабели, корпорации, Polygon — после работающей MVP-петли.
+- Кабели (опционально), Polygon — после зрелой Phase 3 экономики.
 
 ## Лицензия
 

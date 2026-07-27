@@ -52,12 +52,11 @@
 
 ## Следующий конкретный шаг
 
-**Phase 2 готов.** Дальше — **Phase 3** (`docs/ROADMAP.md`):
+**Phase 3 готов.** Дальше — **Phase 4 on-chain** только после hard gates в `docs/ROADMAP.md`:
 
-1. Корпорации v1  
-2. Opt-in рейды  
-3. Auction buy-orders / escrow  
-4. Store AC cosmetics + Pass без emit%  
-5. Сезоны / ивенты  
+1. Стабильный ledger ≥ 1 сезона  
+2. Публичные капы эмиссии  
+3. Security review hot wallet  
+4. Юр. greenlight  
 
-Не включать Polygon.
+Не включать Polygon до закрытия gates.

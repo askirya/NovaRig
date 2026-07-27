@@ -26,6 +26,7 @@ public final class AuctionService {
     private final CustomItems items;
     private final SystemNotify notify;
     private final TutorialService tutorial;
+    private final com.novarig.store.PassService pass;
 
     public AuctionService(
             AuctionRepository repository,
@@ -33,7 +34,8 @@ public final class AuctionService {
             PluginConfigs configs,
             CustomItems items,
             SystemNotify notify,
-            TutorialService tutorial
+            TutorialService tutorial,
+            com.novarig.store.PassService pass
     ) {
         this.repository = repository;
         this.ledger = ledger;
@@ -41,6 +43,7 @@ public final class AuctionService {
         this.items = items;
         this.notify = notify;
         this.tutorial = tutorial;
+        this.pass = pass;
     }
 
     public List<AuctionListing> list(int limit) {
@@ -52,8 +55,9 @@ public final class AuctionService {
             notify.warn(player, "Price must be > 0");
             return false;
         }
-        if (repository.countActiveBySeller(player.getUniqueId()) >= settings.maxListingsPerPlayer()) {
-            notify.warn(player, "Listing limit reached");
+        int limit = settings.maxListingsPerPlayer() + pass.auctionSlotBonus(player.getUniqueId());
+        if (repository.countActiveBySeller(player.getUniqueId()) >= limit) {
+            notify.warn(player, "Listing limit reached (" + limit + ")");
             return false;
         }
         ItemStack hand = player.getInventory().getItemInMainHand();
@@ -123,6 +127,7 @@ public final class AuctionService {
             case ItemKeys.DARK_MATTER -> items.darkMatter(amount);
             case ItemKeys.RTG -> items.rtg(amount);
             case ItemKeys.CHUNK_LOADER -> items.chunkLoader(amount);
+            case ItemKeys.PHOTON_SHARD -> items.photonShard(amount);
             default -> new ItemStack(Material.STONE, amount);
         };
     }

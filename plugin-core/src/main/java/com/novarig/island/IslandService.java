@@ -107,8 +107,23 @@ public final class IslandService {
 
     public String shieldStatus(Player player) {
         return find(player.getUniqueId())
-                .map(i -> i.shieldOn() ? "ON (default)" : "OFF (opt-in)")
+                .map(i -> i.shieldOn() ? "ON (default)" : "OFF (raid opt-in)")
                 .orElse("NO ISLAND");
+    }
+
+    public boolean setShield(Player player, boolean on) {
+        IslandRecord island = ensureIsland(player);
+        if (island.shieldOn() == on) {
+            notify.info(player, "Shield already " + (on ? "ON" : "OFF"));
+            return true;
+        }
+        islands.update(island.withShield(on));
+        if (on) {
+            notify.info(player, "Shield ONLINE — island protected");
+        } else {
+            notify.warn(player, "Shield OFFLINE — raids enabled. /raid list shows you as a target.");
+        }
+        return true;
     }
 
     public boolean expand(Player player) {

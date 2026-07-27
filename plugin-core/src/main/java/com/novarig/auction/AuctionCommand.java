@@ -15,10 +15,12 @@ import java.util.Locale;
 
 public final class AuctionCommand implements CommandExecutor, TabCompleter {
     private final AuctionService auction;
+    private final EscrowService escrow;
     private final SystemNotify notify;
 
-    public AuctionCommand(AuctionService auction, SystemNotify notify) {
+    public AuctionCommand(AuctionService auction, EscrowService escrow, SystemNotify notify) {
         this.auction = auction;
+        this.escrow = escrow;
         this.notify = notify;
     }
 
@@ -34,40 +36,77 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length == 0 || args[0].equalsIgnoreCase("list")) {
-            var listings = auction.list(15);
             notify.info(player, "AUCTION TERMINAL");
+            var listings = auction.list(12);
             if (listings.isEmpty()) {
-                player.sendMessage("  (no listings)");
-                return true;
+                player.sendMessage("  (no sell listings)");
+            } else {
+                for (AuctionListing l : listings) {
+                    player.sendMessage(String.format(
+                            "  SELL #%d %dx %s @ %s NOVA",
+                            l.id(), l.amount(), l.itemKey(), l.priceNova().toPlainString()
+                    ));
+                }
             }
-            for (AuctionListing l : listings) {
-                player.sendMessage(String.format(
-                        "  #%d %dx %s @ %s NOVA",
-                        l.id(), l.amount(), l.itemKey(), l.priceNova().toPlainString()
-                ));
+            var orders = escrow.list(12);
+            if (orders.isEmpty()) {
+                player.sendMessage("  (no buy orders)");
+            } else {
+                for (BuyOrder o : orders) {
+                    player.sendMessage(String.format(
+                            "  BUY #%d want %dx %s @ %s NOVA (escrow %s, left %d)",
+                            o.id(), o.amount(), o.itemKey(), o.pricePerUnit().toPlainString(),
+                            o.escrowNova().toPlainString(), o.remaining()
+                    ));
+                }
             }
-            player.sendMessage("  /auction sell <price>  |  /auction buy <id>");
+            player.sendMessage("  /auction sell <price> | buy <id> | buyorder <item> <amount> <ppu> | fulfill <id>");
             return true;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
-        if (sub.equals("sell") && args.length >= 2) {
-            try {
-                auction.sellHeld(player, new BigDecimal(args[1]));
-            } catch (NumberFormatException e) {
-                notify.warn(player, "Invalid price");
-            }
+        try {
+            return switch (sub) {
+                case "sell" -> {
+                    if (args.length < 2) {
+                        notify.info(player, "Usage: /auction sell <priceNova>");
+                        yield true;
+                    }
+                    auction.sellHeld(player, new BigDecimal(args[1]));
+                    yield true;
+                }
+                case "buy" -> {
+                    if (args.length < 2) {
+                        notify.info(player, "Usage: /auction buy <listingId>");
+                        yield true;
+                    }
+                    auction.buy(player, Long.parseLong(args[1]));
+                    yield true;
+                }
+                case "buyorder" -> {
+                    if (args.length < 4) {
+                        notify.info(player, "Usage: /auction buyorder <itemKey> <amount> <pricePerUnit>");
+                        yield true;
+                    }
+                    escrow.createBuyOrder(player, args[1], Integer.parseInt(args[2]), new BigDecimal(args[3]));
+                    yield true;
+                }
+                case "fulfill" -> {
+                    if (args.length < 2) {
+                        notify.info(player, "Usage: /auction fulfill <buyOrderId> (hold the item)");
+                        yield true;
+                    }
+                    escrow.fulfill(player, Long.parseLong(args[1]));
+                    yield true;
+                }
+                default -> {
+                    notify.info(player, "Usage: /auction list|sell|buy|buyorder|fulfill");
+                    yield true;
+                }
+            };
+        } catch (NumberFormatException e) {
+            notify.warn(player, "Invalid number");
             return true;
         }
-        if (sub.equals("buy") && args.length >= 2) {
-            try {
-                auction.buy(player, Long.parseLong(args[1]));
-            } catch (NumberFormatException e) {
-                notify.warn(player, "Invalid id");
-            }
-            return true;
-        }
-        notify.info(player, "Usage: /auction list|sell <price>|buy <id>");
-        return true;
     }
 
     @Override
@@ -78,7 +117,7 @@ public final class AuctionCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args
     ) {
         if (args.length == 1) {
-            return List.of("list", "sell", "buy").stream()
+            return List.of("list", "sell", "buy", "buyorder", "fulfill").stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }

@@ -48,6 +48,7 @@ public final class GeneratorService {
     private final CustomItems items;
     private final SystemNotify notify;
     private final TutorialService tutorial;
+    private final double seasonEmitMultiplier;
 
     public GeneratorService(
             GeneratorRepository generators,
@@ -58,7 +59,8 @@ public final class GeneratorService {
             LedgerService ledger,
             CustomItems items,
             SystemNotify notify,
-            TutorialService tutorial
+            TutorialService tutorial,
+            double seasonEmitMultiplier
     ) {
         this.generators = generators;
         this.energy = energy;
@@ -72,6 +74,7 @@ public final class GeneratorService {
         this.items = items;
         this.notify = notify;
         this.tutorial = tutorial;
+        this.seasonEmitMultiplier = seasonEmitMultiplier;
     }
 
     public Optional<GeneratorTypeConfig> type(String id) {
@@ -299,7 +302,7 @@ public final class GeneratorService {
                 energyFactor,
                 wearFactor,
                 onlineFactor,
-                economy.seasonEmitMultiplier()
+                seasonEmitMultiplier
         );
         BigDecimal allowed = caps.allow(g.ownerId(), gross, nowMs);
         BigDecimal bound = GeneratorTickCalculator.boundShare(allowed, economy.boundRatio());
@@ -342,6 +345,21 @@ public final class GeneratorService {
         }
     }
 
+    public void autoCollectAll(java.util.function.Predicate<UUID> eligible) {
+        for (GeneratorRecord g : generators.findAll()) {
+            if (!eligible.test(g.ownerId())) {
+                continue;
+            }
+            Player owner = Bukkit.getPlayer(g.ownerId());
+            if (owner == null) {
+                continue;
+            }
+            if (g.accumulatedNova().signum() > 0 || g.accumulatedBnova().signum() > 0) {
+                collect(owner, g.id());
+            }
+        }
+    }
+
     public CollectResult collect(Player player, long generatorId) {
         Optional<GeneratorRecord> opt = generators.findById(generatorId);
         if (opt.isEmpty()) {
@@ -351,24 +369,65 @@ public final class GeneratorService {
         if (!g.ownerId().equals(player.getUniqueId()) && !player.hasPermission("novarig.admin")) {
             return CollectResult.fail("Not your generator");
         }
-        BigDecimal nova = g.accumulatedNova();
-        BigDecimal bnova = g.accumulatedBnova();
+        return collectInternal(player.getUniqueId(), g, BigDecimal.ONE, true);
+    }
+
+    /**
+     * Raid steal: transfers a ratio of buffered tokens to attacker and clears buffer.
+     */
+    public boolean raidSteal(Player attacker, long generatorId, double ratio, SystemNotify notify) {
+        Optional<GeneratorRecord> opt = generators.findById(generatorId);
+        if (opt.isEmpty()) {
+            return false;
+        }
+        GeneratorRecord g = opt.get();
+        if (g.ownerId().equals(attacker.getUniqueId())) {
+            return false;
+        }
+        BigDecimal ratioBd = BigDecimal.valueOf(Math.max(0, Math.min(1, ratio)));
+        CollectResult result = collectInternal(attacker.getUniqueId(), g, ratioBd, false);
+        if (!result.success()) {
+            notify.warn(attacker, result.message());
+            return false;
+        }
+        notify.extracted(attacker, result.nova().add(result.bnova()).doubleValue(), "RAID #" + g.id());
+        Player owner = Bukkit.getPlayer(g.ownerId());
+        if (owner != null) {
+            notify.warn(owner, "Raid theft on generator #" + g.id());
+        }
+        return true;
+    }
+
+    private CollectResult collectInternal(UUID creditTo, GeneratorRecord g, BigDecimal ratio, boolean tutorial) {
+        BigDecimal nova = g.accumulatedNova().multiply(ratio).setScale(8, java.math.RoundingMode.HALF_UP);
+        BigDecimal bnova = g.accumulatedBnova().multiply(ratio).setScale(8, java.math.RoundingMode.HALF_UP);
         if (nova.compareTo(BigDecimal.ZERO) <= 0 && bnova.compareTo(BigDecimal.ZERO) <= 0) {
             return CollectResult.fail("Nothing to collect");
         }
         if (nova.compareTo(BigDecimal.ZERO) > 0) {
-            ledger.credit(player.getUniqueId(), Currency.NOVA, nova, LedgerReason.GENERATOR_COLLECT, "generator", String.valueOf(g.id()));
+            ledger.credit(creditTo, Currency.NOVA, nova, LedgerReason.GENERATOR_COLLECT, "generator", String.valueOf(g.id()));
         }
         if (bnova.compareTo(BigDecimal.ZERO) > 0) {
-            ledger.credit(player.getUniqueId(), Currency.BNOVA, bnova, LedgerReason.GENERATOR_COLLECT, "generator", String.valueOf(g.id()));
+            ledger.credit(creditTo, Currency.BNOVA, bnova, LedgerReason.GENERATOR_COLLECT, "generator", String.valueOf(g.id()));
         }
-        generators.clearAccumulated(g.id());
-        tutorial.onCollect(player);
-        notify.extracted(player, nova.add(bnova).doubleValue(), "Generator #" + g.id());
+        BigDecimal leftNova = g.accumulatedNova().subtract(nova).max(BigDecimal.ZERO).setScale(8, java.math.RoundingMode.HALF_UP);
+        BigDecimal leftBnova = g.accumulatedBnova().subtract(bnova).max(BigDecimal.ZERO).setScale(8, java.math.RoundingMode.HALF_UP);
+        generators.setAccumulated(g.id(), leftNova, leftBnova);
+        if (tutorial) {
+            Player p = Bukkit.getPlayer(creditTo);
+            if (p != null) {
+                this.tutorial.onCollect(p);
+                notify.extracted(p, nova.add(bnova).doubleValue(), "Generator #" + g.id());
+            }
+        }
         return CollectResult.ok(nova, bnova);
     }
 
     public boolean repair(Player player, long generatorId) {
+        return repair(player, generatorId, false);
+    }
+
+    public boolean repair(Player player, long generatorId, boolean waiveParts) {
         Optional<GeneratorRecord> opt = generators.findById(generatorId);
         if (opt.isEmpty()) {
             return false;
@@ -377,7 +436,7 @@ public final class GeneratorService {
         if (!g.ownerId().equals(player.getUniqueId())) {
             return false;
         }
-        if (!consumeOne(player, ItemKeys.PARTS_BASIC)) {
+        if (!waiveParts && !consumeOne(player, ItemKeys.PARTS_BASIC)) {
             notify.warn(player, "Need Basic Parts to repair");
             return false;
         }
@@ -386,7 +445,7 @@ public final class GeneratorService {
                 g.lastProcessedAt(), g.energyOk(),
                 g.energyOk() ? GeneratorStatus.ACTIVE : GeneratorStatus.STOPPED
         );
-        notify.info(player, "Generator #" + g.id() + " repaired");
+        notify.info(player, "Generator #" + g.id() + " repaired" + (waiveParts ? " (Pass free)" : ""));
         return true;
     }
 

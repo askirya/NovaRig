@@ -89,6 +89,8 @@
 
 ## Phase 3 — Social, Market, Seasons
 
+**Статус:** реализовано в коде (см. `docs/checklists/phase-3.md`).
+
 **Цель:** мета-игра и удержание.
 
 ### Deliverables

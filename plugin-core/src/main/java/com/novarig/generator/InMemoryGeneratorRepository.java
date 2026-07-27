@@ -95,6 +95,11 @@ public final class InMemoryGeneratorRepository implements GeneratorRepository {
 
     @Override
     public void clearAccumulated(long id) {
+        setAccumulated(id, BigDecimal.ZERO.setScale(8), BigDecimal.ZERO.setScale(8));
+    }
+
+    @Override
+    public void setAccumulated(long id, BigDecimal nova, BigDecimal bnova) {
         GeneratorRecord g = byId.get(id);
         if (g == null) {
             return;
@@ -102,7 +107,7 @@ public final class InMemoryGeneratorRepository implements GeneratorRepository {
         byId.put(id, new GeneratorRecord(
                 g.id(), g.ownerId(), g.typeId(), g.world(), g.x(), g.y(), g.z(),
                 g.wear(), g.fuelAmount(), g.energyPriority(),
-                BigDecimal.ZERO.setScale(8), BigDecimal.ZERO.setScale(8),
+                nova, bnova,
                 g.lastProcessedAt(), g.energyOk(), g.status()
         ));
     }

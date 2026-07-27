@@ -65,6 +65,10 @@ public final class CustomItems {
         return tagged(Material.BLACK_DYE, amount, ItemKeys.DARK_MATTER, "Dark Matter", "Rare shadowed residue");
     }
 
+    public ItemStack photonShard(int amount) {
+        return tagged(Material.PRISMARINE_SHARD, amount, ItemKeys.PHOTON_SHARD, "Photon Shard", "Seasonal Galactic Era resource");
+    }
+
     public ItemStack rtg(int amount) {
         return tagged(Material.REDSTONE_LAMP, amount, ItemKeys.RTG, "RTG Reactor", "Dense offline power");
     }

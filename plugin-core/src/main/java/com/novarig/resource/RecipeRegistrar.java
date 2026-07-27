@@ -85,5 +85,14 @@ public final class RecipeRegistrar {
         rtg.setIngredient('R', Material.REDSTONE);
         rtg.setIngredient('Q', Material.QUARTZ);
         Bukkit.addRecipe(rtg);
+
+        // Seasonal: Photon Shard (Galactic Era) — craft sink, not emit boost
+        NamespacedKey photonKey = new NamespacedKey(plugin, "photon_shard");
+        Bukkit.removeRecipe(photonKey);
+        ShapedRecipe photon = new ShapedRecipe(photonKey, items.photonShard(1));
+        photon.shape(" G ", "GQG", " G ");
+        photon.setIngredient('G', Material.GLOWSTONE_DUST);
+        photon.setIngredient('Q', Material.QUARTZ);
+        Bukkit.addRecipe(photon);
     }
 }

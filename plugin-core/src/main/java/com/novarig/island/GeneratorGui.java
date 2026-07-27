@@ -5,6 +5,7 @@ import com.novarig.generator.GeneratorService;
 import com.novarig.generator.GeneratorTypeConfig;
 import com.novarig.notify.SystemNotify;
 import com.novarig.resource.ItemKeys;
+import com.novarig.store.PassService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -26,10 +27,12 @@ public final class GeneratorGui implements Listener {
     private static final TextColor ACCENT = TextColor.color(0x4FC3F7);
 
     private final GeneratorService generators;
+    private final PassService pass;
     private final SystemNotify notify;
 
-    public GeneratorGui(GeneratorService generators, SystemNotify notify) {
+    public GeneratorGui(GeneratorService generators, PassService pass, SystemNotify notify) {
         this.generators = generators;
+        this.pass = pass;
         this.notify = notify;
     }
 
@@ -114,7 +117,8 @@ public final class GeneratorGui implements Listener {
             }
             player.closeInventory();
         } else if (slot == 14) {
-            generators.repair(player, holder.generatorId);
+            boolean free = pass.tryFreeRepair(player);
+            generators.repair(player, holder.generatorId, free);
             open(player, holder.generatorId);
         } else if (slot == 16) {
             generators.refuel(player, holder.generatorId, 8);

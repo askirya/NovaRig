@@ -34,6 +34,8 @@ public interface GeneratorRepository {
 
     void clearAccumulated(long id);
 
+    void setAccumulated(long id, BigDecimal nova, BigDecimal bnova);
+
     void delete(long id);
 
     int countSameTypeNear(String typeId, String world, int x, int y, int z, double radius, Long excludeId);

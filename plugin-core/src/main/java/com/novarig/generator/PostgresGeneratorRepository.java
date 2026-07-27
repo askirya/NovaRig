@@ -141,13 +141,20 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
 
     @Override
     public void clearAccumulated(long id) {
+        setAccumulated(id, BigDecimal.ZERO, BigDecimal.ZERO);
+    }
+
+    @Override
+    public void setAccumulated(long id, BigDecimal nova, BigDecimal bnova) {
         try (Connection c = dataSource.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                     "UPDATE generators SET accumulated_nova = 0, accumulated_bnova = 0 WHERE id = ?")) {
-            ps.setLong(1, id);
+                     "UPDATE generators SET accumulated_nova = ?, accumulated_bnova = ? WHERE id = ?")) {
+            ps.setBigDecimal(1, nova);
+            ps.setBigDecimal(2, bnova);
+            ps.setLong(3, id);
             ps.executeUpdate();
         } catch (SQLException e) {
-            throw new PersistenceException("clearAccumulated", e);
+            throw new PersistenceException("setAccumulated", e);
         }
     }
 
