@@ -12,6 +12,9 @@ public final class NovaRigConfig {
     private final String resourcePackSha1;
     private final boolean resourcePackRequired;
     private final String resourcePackPrompt;
+    private final boolean resourcePackServe;
+    private final int resourcePackPort;
+    private final String resourcePackPublicHost;
 
     public NovaRigConfig(
             String jdbcUrl,
@@ -22,7 +25,10 @@ public final class NovaRigConfig {
             String resourcePackUrl,
             String resourcePackSha1,
             boolean resourcePackRequired,
-            String resourcePackPrompt
+            String resourcePackPrompt,
+            boolean resourcePackServe,
+            int resourcePackPort,
+            String resourcePackPublicHost
     ) {
         this.jdbcUrl = jdbcUrl;
         this.dbUsername = dbUsername;
@@ -33,6 +39,9 @@ public final class NovaRigConfig {
         this.resourcePackSha1 = resourcePackSha1;
         this.resourcePackRequired = resourcePackRequired;
         this.resourcePackPrompt = resourcePackPrompt;
+        this.resourcePackServe = resourcePackServe;
+        this.resourcePackPort = resourcePackPort;
+        this.resourcePackPublicHost = resourcePackPublicHost;
     }
 
     public static NovaRigConfig from(FileConfiguration config) {
@@ -48,7 +57,10 @@ public final class NovaRigConfig {
                 config.getString(
                         "resource-pack.prompt",
                         "NovaRig industrial textures — accept the resource pack for machine icons."
-                )
+                ),
+                config.getBoolean("resource-pack.serve", true),
+                config.getInt("resource-pack.port", 8163),
+                config.getString("resource-pack.public-host", "")
         );
     }
 
@@ -86,6 +98,18 @@ public final class NovaRigConfig {
 
     public String resourcePackPrompt() {
         return resourcePackPrompt;
+    }
+
+    public boolean resourcePackServe() {
+        return resourcePackServe;
+    }
+
+    public int resourcePackPort() {
+        return resourcePackPort;
+    }
+
+    public String resourcePackPublicHost() {
+        return resourcePackPublicHost;
     }
 
     public boolean hasResourcePack() {

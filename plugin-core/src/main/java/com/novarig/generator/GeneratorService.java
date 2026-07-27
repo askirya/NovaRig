@@ -93,6 +93,18 @@ public final class GeneratorService {
         return generators.findByLocation(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
     }
 
+    public Optional<EnergyNode> energyAt(Block block) {
+        return energy.findByLocation(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
+    }
+
+    public java.util.List<GeneratorRecord> allGenerators() {
+        return generators.findAll();
+    }
+
+    public java.util.List<EnergyNode> allEnergy() {
+        return energy.findAll();
+    }
+
     public boolean placeGenerator(Player player, Block block, String typeId) {
         GeneratorTypeConfig type = types.get(typeId);
         if (type == null) {

@@ -14,6 +14,7 @@ import com.novarig.belt.BeltService;
 import com.novarig.bootstrap.ChainConfigs;
 import com.novarig.bootstrap.NovaRigConfig;
 import com.novarig.bootstrap.PluginConfigs;
+import com.novarig.bootstrap.ResourcePackServer;
 import com.novarig.bootstrap.SeasonConfigs;
 import com.novarig.chain.WithdrawCommand;
 import com.novarig.chain.WithdrawService;
@@ -56,8 +57,9 @@ import com.novarig.resource.RecipeRegistrar;
 import com.novarig.store.PassService;
 import com.novarig.store.StoreCommand;
 import com.novarig.tutorial.TutorialService;
-import com.novarig.ui.NovaHubGui;
 import com.novarig.ui.HudService;
+import com.novarig.ui.MachineVisuals;
+import com.novarig.ui.NovaHubGui;
 import com.novarig.world.ChunkLoaderService;
 import com.novarig.world.WorldService;
 import org.bukkit.command.PluginCommand;
@@ -71,6 +73,8 @@ public final class NovaRigPlugin extends JavaPlugin {
     private GeneratorService generatorService;
     private IslandService islandService;
     private HudService hudService;
+    private ResourcePackServer resourcePackServer;
+    private MachineVisuals machineVisuals;
 
     @Override
     public void onEnable() {
@@ -174,12 +178,31 @@ public final class NovaRigPlugin extends JavaPlugin {
         NovaHubGui novaHub = new NovaHubGui(ledgerService, generatorService, islandService, notify);
         OreRegenService oreRegen = new OreRegenService(this, islandService, configs);
 
+        MachineVisuals machineVisuals = new MachineVisuals(this, items);
+        machineVisuals.start();
+        getServer().getScheduler().runTaskLater(this, () -> {
+            for (var g : generatorService.allGenerators()) {
+                String name = generatorService.type(g.typeId()).map(t -> t.displayName()).orElse(g.typeId());
+                machineVisuals.spawnGenerator(g, name);
+            }
+            for (var n : generatorService.allEnergy()) {
+                machineVisuals.spawnEnergy(n, n.outputEu() >= 10 ? "RTG Reactor" : "Energy Core");
+            }
+        }, 40L);
+
+        ResourcePackServer packServer = new ResourcePackServer(this, notify);
+        packServer.start(dbConfig);
+        this.resourcePackServer = packServer;
+        this.machineVisuals = machineVisuals;
+
         getServer().getPluginManager().registerEvents(
-                new PlayerJoinListener(walletRepository, islandService, hudService, tutorial, dbConfig, notify), this);
+                new PlayerJoinListener(
+                        walletRepository, islandService, hudService, tutorial, dbConfig, notify, packServer),
+                this);
         getServer().getPluginManager().registerEvents(
                 new ProtectionAndMachineListener(
                         islandService, generatorService, chunkLoaders, autoDrills, items, notify, tutorial,
-                        generatorGui, raidService),
+                        generatorGui, raidService, machineVisuals),
                 this);
         getServer().getPluginManager().registerEvents(generatorGui, this);
         getServer().getPluginManager().registerEvents(novaHub, this);
@@ -236,6 +259,14 @@ public final class NovaRigPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (machineVisuals != null) {
+            machineVisuals.stop();
+            machineVisuals = null;
+        }
+        if (resourcePackServer != null) {
+            resourcePackServer.stop();
+            resourcePackServer = null;
+        }
         if (database != null) {
             database.close();
             database = null;

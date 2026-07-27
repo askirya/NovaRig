@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaRig · Astral Store</title>
+  <style>
+    :root {
+      --void: #12081f;
+      --panel: #1e1235;
+      --nebula: #7c4dff;
+      --plasma: #b388ff;
+      --star: #f3e5f5;
+      --muted: #a89bb8;
+      --ok: #69f0ae;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--star);
+      background:
+        radial-gradient(1200px 600px at 20% -10%, #4a148c55, transparent),
+        radial-gradient(900px 500px at 90% 20%, #7c4dff33, transparent),
+        var(--void);
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 48px 20px 80px; }
+    h1 { font-size: 2.2rem; letter-spacing: 0.04em; margin: 0 0 8px; }
+    h1 span { color: var(--plasma); }
+    .sub { color: var(--muted); margin-bottom: 32px; }
+    .card {
+      background: linear-gradient(160deg, #2a1848, var(--panel));
+      border: 1px solid #7c4dff55;
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 40px #7c4dff22;
+    }
+    .price { font-size: 1.6rem; color: var(--ok); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+    .btn {
+      display: inline-block; margin-top: 16px;
+      padding: 12px 18px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--nebula), #ea80fc);
+      color: white; text-decoration: none; font-weight: 600;
+    }
+    .rule { border-left: 3px solid var(--plasma); padding-left: 12px; margin-top: 12px; }
+    code { background: #0004; padding: 2px 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>✦ NOVA<span>RIG</span> Store</h1>
+    <p class="sub">Astral Credits (AC) — удобство и стиль. Никогда не % к добыче $NOVA.</p>
+
+    <div class="card">
+      <div class="price">500 AC · Astral Pass (30 дней)</div>
+      <p class="muted">Autoscollect · +AH слоты · HUD frame · 1 free repair/день</p>
+      <div class="rule muted">В игре: <code>/store buy</code> после зачисления AC</div>
+      <a class="btn" href="#pay">Купить AC (заглушка)</a>
+    </div>
+
+    <div class="card" id="pay">
+      <strong>Как это работает сейчас</strong>
+      <p class="muted">
+        Это <em>витрина</em>, не платёжный шлюз. Оплата вне игры (DonatePay / Boosty / вручную),
+        затем стафф зачисляет: <code>/novarig addbal &lt;ник&gt; AC 500</code>.
+        Позже сюда подключится реальный checkout (Stripe / ЮKassa).
+      </p>
+    </div>
+
+    <div class="card">
+      <strong>Правило экономики</strong>
+      <p class="muted">Pass и AC никогда не дают +emit% / hashrate. Только QoL и косметика.</p>
+    </div>
+  </div>
+</body>
+</html>

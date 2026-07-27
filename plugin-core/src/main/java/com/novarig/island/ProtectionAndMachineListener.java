@@ -6,6 +6,7 @@ import com.novarig.raid.RaidService;
 import com.novarig.resource.CustomItems;
 import com.novarig.resource.ItemKeys;
 import com.novarig.tutorial.TutorialService;
+import com.novarig.ui.MachineVisuals;
 import com.novarig.world.ChunkLoaderService;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -31,6 +32,7 @@ public final class ProtectionAndMachineListener implements Listener {
     private final TutorialService tutorial;
     private final GeneratorGui generatorGui;
     private final RaidService raids;
+    private final MachineVisuals visuals;
 
     public ProtectionAndMachineListener(
             IslandService islands,
@@ -41,7 +43,8 @@ public final class ProtectionAndMachineListener implements Listener {
             SystemNotify notify,
             TutorialService tutorial,
             GeneratorGui generatorGui,
-            RaidService raids
+            RaidService raids,
+            MachineVisuals visuals
     ) {
         this.islands = islands;
         this.generators = generators;
@@ -52,6 +55,7 @@ public final class ProtectionAndMachineListener implements Listener {
         this.tutorial = tutorial;
         this.generatorGui = generatorGui;
         this.raids = raids;
+        this.visuals = visuals;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -85,6 +89,26 @@ public final class ProtectionAndMachineListener implements Listener {
         if (ok && player.getGameMode() != GameMode.CREATIVE) {
             stack.setAmount(stack.getAmount() - 1);
         }
+        if (ok) {
+            generators.at(block).ifPresent(g -> {
+                String name = generators.type(g.typeId()).map(t -> t.displayName()).orElse(g.typeId());
+                visuals.spawnGenerator(g, name);
+            });
+            if (ItemKeys.ENERGY_CORE.equals(id.get()) || ItemKeys.RTG.equals(id.get())) {
+                generators.energyAt(block).ifPresent(n ->
+                        visuals.spawnEnergy(n, ItemKeys.RTG.equals(id.get()) ? "RTG Reactor" : "Energy Core"));
+            }
+            if (ItemKeys.AUTO_DRILL.equals(id.get())) {
+                visuals.spawnGeneric(
+                        block.getWorld().getName(), block.getX(), block.getY(), block.getZ(),
+                        items.autoDrill(1), "Auto-Drill", "mining when online");
+            }
+            if (ItemKeys.CHUNK_LOADER.equals(id.get())) {
+                visuals.spawnGeneric(
+                        block.getWorld().getName(), block.getX(), block.getY(), block.getZ(),
+                        items.chunkLoader(1), "Chunk Loader", "offline emit anchor");
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -104,10 +128,14 @@ public final class ProtectionAndMachineListener implements Listener {
                 || block.getType() == Material.EMERALD_BLOCK
                 || block.getType() == Material.OBSIDIAN
                 || block.getType() == Material.REDSTONE_LAMP) {
+            visuals.removeAt(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
             generators.breakMachine(player, block, true);
         }
         if (chunkLoaders.at(block).isPresent() || block.getType() == Material.LODESTONE) {
             boolean wasLoader = chunkLoaders.at(block).isPresent();
+            if (wasLoader) {
+                visuals.removeAt(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
+            }
             chunkLoaders.breakAt(player, block);
             if (wasLoader && player.getGameMode() != GameMode.CREATIVE) {
                 event.setDropItems(false);
@@ -117,6 +145,7 @@ public final class ProtectionAndMachineListener implements Listener {
         if (autoDrills.at(block).isPresent() || block.getType() == Material.DISPENSER) {
             if (autoDrills.at(block).isPresent()) {
                 event.setDropItems(false);
+                visuals.removeAt(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
                 autoDrills.breakAt(player, block);
             }
         }

@@ -9,11 +9,14 @@ database:
   password: novarig
   pool-size: 5
 
-# Optional: force-send industrial resource pack on join.
-# Build zip:  (cd resource-pack && zip -r ../server/resource-pack/NovaRig.zip .)
-# Host the zip (HTTPS), paste URL + sha1 below. Leave url empty to skip.
+# Resource pack: industrial item icons.
+# serve=true starts a tiny HTTP server so you do NOT need an external CDN URL.
+# Remote players must reach public-host:port (set your public IP / domain).
 resource-pack:
-  url: ""
-  sha1: ""
+  serve: true
+  port: 8163
+  public-host: ""   # empty = try Bukkit IP, else 127.0.0.1 (local only)
+  url: ""           # if set, overrides built-in serve URL
+  sha1: ""          # optional override; otherwise computed from plugins/NovaRig/NovaRig.zip
   required: false
   prompt: "NovaRig industrial textures — accept for machine / item icons."

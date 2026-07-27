@@ -39,4 +39,6 @@ storm-belt:
   asteroid-count: 55
   radius: 220
   wipe-hours: 8
-  entry-fee-nova: "15"
+  entry-fee-nova: "25"
+  # Hard PvP: gear drops. Extra loot: quartz / dark_matter / photon_shard
+  # Tune fee vs reward after playtest — higher fee = fewer AFK runners
