@@ -49,14 +49,10 @@ docker compose up -d postgres
 
 Индустриальные иконки предметов (оригинал, стиль tech/IC): папка [`resource-pack/`](resource-pack/) и готовый zip [`server/resource-pack/NovaRig.zip`](server/resource-pack/NovaRig.zip).
 
-```bash
-# клиент: включить папку resource-pack/ как resource pack
-# или сервер: выложить zip по HTTPS и прописать в plugins/NovaRig/config.yml
-#   resource-pack.url / resource-pack.sha1
-# SHA1 текущего zip: 18f109315d31ed1a278787f2e42c046a137ced0f
-```
+Плагин **сам раздаёт** zip по HTTP (`resource-pack.serve: true`, порт `8163`) — внешний CDN не обязателен.  
+Для игроков с интернета укажи `resource-pack.public-host: "твой.ip.или.домен"` и открой порт.
 
-Подробности: [`resource-pack/README.md`](resource-pack/README.md).
+Витрина AC: [`web/index.html`](web/index.html) (оплата пока вручную → `/novarig addbal … AC`).
 
 При обновлении удалите старые `plugins/NovaRig/{economy,generators,islands,seasons,chain}.yml`, чтобы подтянуть defaults.
 

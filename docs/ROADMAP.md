@@ -148,7 +148,10 @@
 - [x] Мега-проект корпорации (Dyson) как сезонный bNOVA-sink
 - [x] High-risk belt variant (**Storm Veil**)
 - [x] Resource pack item icons + **голографический UX** (hub GUI / gen terminal / HUD)
-- [ ] Кастомные 3D-модели стоячих машин в мире (отложено)
+- [x] Floating ItemDisplay/TextDisplay над машинами в мире
+- [x] Built-in HTTP раздача resource pack (`resource-pack.serve`)
+- [x] Web-витрина AC (`web/index.html`) — stub без платежей
+- [ ] Кастомные block-state модели вместо ванильных блоков (ItemsAdder / Blockbench) — опционально
 
 ---
 
