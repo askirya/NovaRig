@@ -65,8 +65,12 @@ public final class NovaMenuCommand implements CommandExecutor, TabCompleter {
                 showGens(player);
                 yield true;
             }
+            case "power", "energy", "p" -> {
+                showPower(player);
+                yield true;
+            }
             case "help" -> {
-                notify.info(player, "/nova gens | /nova wallet");
+                notify.info(player, "/nova gens | wallet | power");
                 yield true;
             }
             default -> {
@@ -74,6 +78,16 @@ public final class NovaMenuCommand implements CommandExecutor, TabCompleter {
                 yield true;
             }
         };
+    }
+
+    private void showPower(Player player) {
+        var snap = generators.powerSnapshot(player.getUniqueId());
+        player.sendMessage(Component.text("══ POWER GRID ══", ACCENT));
+        player.sendMessage(Component.text(String.format("  Supply: %.1f EU", snap.supply()), NamedTextColor.GREEN));
+        player.sendMessage(Component.text(String.format("  Demand: %.1f EU", snap.demand()), NamedTextColor.GOLD));
+        player.sendMessage(Component.text(
+                "  Powered: " + snap.poweredGens() + "/" + snap.totalGens(), NamedTextColor.AQUA));
+        player.sendMessage(Component.text("  Tip: raise priority on Fusion/Quantum in GUI", NamedTextColor.DARK_GRAY));
     }
 
     private void showWallet(Player player) {
@@ -132,7 +146,7 @@ public final class NovaMenuCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args
     ) {
         if (args.length == 1) {
-            return List.of("gens", "wallet", "help").stream()
+            return List.of("gens", "wallet", "power", "help").stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }

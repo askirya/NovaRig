@@ -26,9 +26,9 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
     public GeneratorRecord insert(GeneratorRecord draft) {
         String sql = """
                 INSERT INTO generators
-                (owner_id, type_id, world, x, y, z, wear, fuel_amount, accumulated_nova, accumulated_bnova,
-                 last_processed_at, energy_ok, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (owner_id, type_id, world, x, y, z, wear, fuel_amount, energy_priority,
+                 accumulated_nova, accumulated_bnova, last_processed_at, energy_ok, status)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -40,19 +40,15 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
             ps.setInt(6, draft.z());
             ps.setDouble(7, draft.wear());
             ps.setInt(8, draft.fuelAmount());
-            ps.setBigDecimal(9, draft.accumulatedNova());
-            ps.setBigDecimal(10, draft.accumulatedBnova());
-            ps.setTimestamp(11, Timestamp.from(draft.lastProcessedAt()));
-            ps.setBoolean(12, draft.energyOk());
-            ps.setString(13, draft.status().name());
+            ps.setInt(9, draft.energyPriority());
+            ps.setBigDecimal(10, draft.accumulatedNova());
+            ps.setBigDecimal(11, draft.accumulatedBnova());
+            ps.setTimestamp(12, Timestamp.from(draft.lastProcessedAt()));
+            ps.setBoolean(13, draft.energyOk());
+            ps.setString(14, draft.status().name());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                long id = rs.getLong(1);
-                return new GeneratorRecord(
-                        id, draft.ownerId(), draft.typeId(), draft.world(), draft.x(), draft.y(), draft.z(),
-                        draft.wear(), draft.fuelAmount(), draft.accumulatedNova(), draft.accumulatedBnova(),
-                        draft.lastProcessedAt(), draft.energyOk(), draft.status()
-                );
+                return withId(rs.getLong(1), draft);
             }
         } catch (SQLException e) {
             throw new PersistenceException("insert generator", e);
@@ -132,9 +128,22 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
     }
 
     @Override
+    public void updatePriority(long id, int priority) {
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement("UPDATE generators SET energy_priority = ? WHERE id = ?")) {
+            ps.setInt(1, Math.max(1, Math.min(10, priority)));
+            ps.setLong(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenceException("updatePriority", e);
+        }
+    }
+
+    @Override
     public void clearAccumulated(long id) {
-        String sql = "UPDATE generators SET accumulated_nova = 0, accumulated_bnova = 0 WHERE id = ?";
-        try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                     "UPDATE generators SET accumulated_nova = 0, accumulated_bnova = 0 WHERE id = ?")) {
             ps.setLong(1, id);
             ps.executeUpdate();
         } catch (SQLException e) {
@@ -213,13 +222,18 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
         }
     }
 
+    private static GeneratorRecord withId(long id, GeneratorRecord draft) {
+        return new GeneratorRecord(
+                id, draft.ownerId(), draft.typeId(), draft.world(), draft.x(), draft.y(), draft.z(),
+                draft.wear(), draft.fuelAmount(), draft.energyPriority(),
+                draft.accumulatedNova(), draft.accumulatedBnova(),
+                draft.lastProcessedAt(), draft.energyOk(), draft.status()
+        );
+    }
+
     private static GeneratorRecord map(ResultSet rs) throws SQLException {
-        int fuel = 0;
-        try {
-            fuel = rs.getInt("fuel_amount");
-        } catch (SQLException ignored) {
-            // pre-migration safety
-        }
+        int fuel = columnInt(rs, "fuel_amount", 0);
+        int priority = columnInt(rs, "energy_priority", 5);
         return new GeneratorRecord(
                 rs.getLong("id"),
                 (UUID) rs.getObject("owner_id"),
@@ -230,12 +244,21 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
                 rs.getInt("z"),
                 rs.getDouble("wear"),
                 fuel,
+                priority,
                 rs.getBigDecimal("accumulated_nova"),
                 rs.getBigDecimal("accumulated_bnova"),
                 rs.getTimestamp("last_processed_at").toInstant(),
                 rs.getBoolean("energy_ok"),
                 GeneratorStatus.valueOf(rs.getString("status"))
         );
+    }
+
+    private static int columnInt(ResultSet rs, String col, int def) {
+        try {
+            return rs.getInt(col);
+        } catch (SQLException e) {
+            return def;
+        }
     }
 
     @FunctionalInterface

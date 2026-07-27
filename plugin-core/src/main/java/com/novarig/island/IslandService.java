@@ -15,7 +15,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.Random;
@@ -162,6 +161,52 @@ public final class IslandService {
         return true;
     }
 
+    public boolean changeBiome(Player player, String rawBiome) {
+        IslandRecord island = ensureIsland(player);
+        AsteroidBiome biome;
+        try {
+            biome = AsteroidBiome.valueOf(rawBiome.trim().toUpperCase());
+        } catch (Exception e) {
+            notify.warn(player, "Biomes: " + String.join(", ", settings.biomes()));
+            return false;
+        }
+        if (!settings.biomes().contains(biome.name())) {
+            notify.warn(player, "Biome not enabled");
+            return false;
+        }
+        if (biome.name().equalsIgnoreCase(island.biome())) {
+            notify.warn(player, "Already " + biome.displayRu());
+            return false;
+        }
+        try {
+            ledger.debit(
+                    player.getUniqueId(),
+                    Currency.BNOVA,
+                    settings.biomeChangeCostBnova(),
+                    LedgerReason.OTHER,
+                    "island",
+                    "biome"
+            );
+        } catch (InsufficientFundsException e) {
+            notify.warn(player, "Need " + settings.biomeChangeCostBnova().toPlainString() + " bNOVA to terraform");
+            return false;
+        }
+        islands.update(island.withBiome(biome.name()));
+        notify.info(player, "Terraform complete • " + biome.displayRu() + " (" + biome.bonus() + ")");
+        return true;
+    }
+
+    public AsteroidBiome biomeOf(UUID playerId) {
+        return islands.findByPlayer(playerId)
+                .map(IslandRecord::biome)
+                .map(AsteroidBiome::parse)
+                .orElse(AsteroidBiome.VOLCANIC);
+    }
+
+    public double oreYieldMultiplier(UUID playerId) {
+        return biomeOf(playerId).oreYieldMultiplier();
+    }
+
     public List<IslandRecord> allIslands() {
         return islands.findAll();
     }
@@ -169,7 +214,7 @@ public final class IslandService {
     /** Volcanic biome passive: 1 isotope dust / 10 min while owner online. */
     public void tickVolcanicDrip() {
         for (IslandRecord island : islands.findAll()) {
-            if (!"VOLCANIC".equalsIgnoreCase(island.biome())) {
+            if (!AsteroidBiome.parse(island.biome()).volcanicDrip()) {
                 continue;
             }
             Player player = plugin.getServer().getPlayer(island.playerId());
@@ -193,11 +238,12 @@ public final class IslandService {
 
         pasteAsteroid(world, cx, cy, cz);
 
+        String biome = pickBiome();
         IslandRecord record = new IslandRecord(
                 player.getUniqueId(),
                 plot,
                 settings.sizeChunks(),
-                settings.biome(),
+                biome,
                 settings.shieldDefaultOn(),
                 world.getName(),
                 cx,
@@ -207,10 +253,18 @@ public final class IslandService {
         );
         islands.insert(record);
 
-        // Starter kit
         player.getInventory().addItem(items.lunarRegolith(32), items.stellarQuartz(8), items.partsBasic(4));
-        notify.info(player, "Personal asteroid deployed • biome " + record.biome());
+        AsteroidBiome b = AsteroidBiome.parse(biome);
+        notify.info(player, "Personal asteroid deployed • " + b.displayRu() + " — " + b.bonus());
         return record;
+    }
+
+    private String pickBiome() {
+        List<String> biomes = settings.biomes();
+        if (biomes.isEmpty()) {
+            return settings.biome();
+        }
+        return biomes.get(ThreadLocalRandom.current().nextInt(biomes.size()));
     }
 
     private void pasteAsteroid(World world, int cx, int cy, int cz) {

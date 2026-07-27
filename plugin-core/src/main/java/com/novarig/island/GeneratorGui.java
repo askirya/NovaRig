@@ -51,6 +51,8 @@ public final class GeneratorGui implements Listener {
         inv.setItem(12, button(Material.HOPPER, "Collect", "Move buffered tokens to wallet", NamedTextColor.AQUA));
         inv.setItem(14, button(Material.ANVIL, "Repair", "Consumes Basic Parts", NamedTextColor.GOLD));
         inv.setItem(16, button(Material.QUARTZ, "Refuel +8", "Deposit fuel from inventory", NamedTextColor.LIGHT_PURPLE));
+        inv.setItem(20, button(Material.REDSTONE_TORCH, "Priority -", "Lower power priority", NamedTextColor.RED));
+        inv.setItem(24, button(Material.GLOWSTONE_DUST, "Priority +", "Higher power priority", NamedTextColor.GREEN));
         if (ItemKeys.SOLAR_MK1.equals(g.typeId())) {
             inv.setItem(22, button(Material.NETHER_STAR, "Upgrade Mk.I+", "bNOVA + parts sink", NamedTextColor.YELLOW));
         }
@@ -74,6 +76,7 @@ public final class GeneratorGui implements Listener {
                 Component.text(String.format("Efficiency (interference): %.1f%%", eff), NamedTextColor.GRAY),
                 Component.text(String.format("Wear: %.1f%%", g.wear() * 100.0), NamedTextColor.GRAY),
                 Component.text("Energy/Fuel OK: " + (g.energyOk() ? "YES" : "NO"), NamedTextColor.GRAY),
+                Component.text("Priority: " + g.energyPriority() + "/10", NamedTextColor.YELLOW),
                 Component.text("Buffered NOVA: " + g.accumulatedNova().toPlainString(), NamedTextColor.WHITE),
                 Component.text("Buffered bNOVA: " + g.accumulatedBnova().toPlainString(), NamedTextColor.WHITE)
         ));
@@ -115,6 +118,14 @@ public final class GeneratorGui implements Listener {
             open(player, holder.generatorId);
         } else if (slot == 16) {
             generators.refuel(player, holder.generatorId, 8);
+            open(player, holder.generatorId);
+        } else if (slot == 20) {
+            generators.find(holder.generatorId).ifPresent(g ->
+                    generators.setPriority(player, holder.generatorId, g.energyPriority() - 1));
+            open(player, holder.generatorId);
+        } else if (slot == 24) {
+            generators.find(holder.generatorId).ifPresent(g ->
+                    generators.setPriority(player, holder.generatorId, g.energyPriority() + 1));
             open(player, holder.generatorId);
         } else if (slot == 22) {
             generators.upgradeSolar(player, holder.generatorId);

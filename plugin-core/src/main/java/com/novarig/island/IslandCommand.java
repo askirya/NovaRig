@@ -51,19 +51,31 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
                 islands.rename(player, name);
                 yield true;
             }
+            case "biome" -> {
+                if (args.length < 2) {
+                    notify.info(player, "Usage: /is biome <ICE|VOLCANIC|MAGMATIC|SHADOW>");
+                    yield true;
+                }
+                islands.changeBiome(player, args[1]);
+                yield true;
+            }
             case "info" -> {
                 islands.find(player.getUniqueId()).ifPresentOrElse(
-                        i -> notify.info(player, (i.displayName() == null ? "Unnamed" : i.displayName())
-                                + " • Plot #" + i.plotIndex()
-                                + " • " + i.sizeChunks() + "×" + i.sizeChunks()
-                                + " • biome " + i.biome()
-                                + " • shield " + (i.shieldOn() ? "ON" : "OFF")),
+                        i -> {
+                            AsteroidBiome b = AsteroidBiome.parse(i.biome());
+                            notify.info(player, (i.displayName() == null ? "Unnamed" : i.displayName())
+                                    + " • Plot #" + i.plotIndex()
+                                    + " • " + i.sizeChunks() + "×" + i.sizeChunks()
+                                    + " • " + b.displayRu()
+                                    + " • shield " + (i.shieldOn() ? "ON" : "OFF"));
+                            player.sendMessage("  Bonus: " + b.bonus());
+                        },
                         () -> notify.warn(player, "No asteroid yet — /is home")
                 );
                 yield true;
             }
             default -> {
-                notify.info(player, "Usage: /is home|info|expand|rename <name>");
+                notify.info(player, "Usage: /is home|info|expand|rename|biome");
                 yield true;
             }
         };
@@ -77,8 +89,13 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args
     ) {
         if (args.length == 1) {
-            return List.of("home", "info", "expand", "rename").stream()
+            return List.of("home", "info", "expand", "rename", "biome").stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
+                    .toList();
+        }
+        if (args.length == 2 && args[0].equalsIgnoreCase("biome")) {
+            return List.of("ICE", "VOLCANIC", "MAGMATIC", "SHADOW").stream()
+                    .filter(s -> s.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .toList();
         }
         return List.of();

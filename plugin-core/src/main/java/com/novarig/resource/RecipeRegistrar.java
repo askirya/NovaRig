@@ -58,5 +58,32 @@ public final class RecipeRegistrar {
         loader.setIngredient('R', Material.REDSTONE);
         loader.setIngredient('E', Material.ENDER_PEARL);
         Bukkit.addRecipe(loader);
+
+        NamespacedKey deutKey = new NamespacedKey(plugin, "deuterium_cell");
+        Bukkit.removeRecipe(deutKey);
+        ShapedRecipe deut = new ShapedRecipe(deutKey, items.deuteriumCell(1));
+        deut.shape(" I ", "IGI", " I ");
+        deut.setIngredient('I', Material.GLOWSTONE_DUST);
+        deut.setIngredient('G', Material.GLASS_BOTTLE);
+        Bukkit.addRecipe(deut);
+
+        NamespacedKey fusionKey = new NamespacedKey(plugin, "fusion_reactor");
+        Bukkit.removeRecipe(fusionKey);
+        ShapedRecipe fusion = new ShapedRecipe(fusionKey, items.fusionReactor(1));
+        fusion.shape("DED", "EIE", "GGG");
+        fusion.setIngredient('D', Material.DIAMOND);
+        fusion.setIngredient('E', Material.EMERALD);
+        fusion.setIngredient('I', Material.IRON_BLOCK);
+        fusion.setIngredient('G', Material.GOLD_INGOT);
+        Bukkit.addRecipe(fusion);
+
+        NamespacedKey rtgKey = new NamespacedKey(plugin, "rtg");
+        Bukkit.removeRecipe(rtgKey);
+        ShapedRecipe rtg = new ShapedRecipe(rtgKey, items.rtg(1));
+        rtg.shape("IRI", "RQR", "IRI");
+        rtg.setIngredient('I', Material.IRON_INGOT);
+        rtg.setIngredient('R', Material.REDSTONE);
+        rtg.setIngredient('Q', Material.QUARTZ);
+        Bukkit.addRecipe(rtg);
     }
 }

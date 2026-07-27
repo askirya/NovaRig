@@ -9,6 +9,7 @@ import com.novarig.auction.InMemoryAuctionRepository;
 import com.novarig.auction.NpcCommand;
 import com.novarig.auction.NpcExchangeService;
 import com.novarig.auction.PostgresAuctionRepository;
+import com.novarig.belt.BeltService;
 import com.novarig.bootstrap.NovaRigConfig;
 import com.novarig.bootstrap.PluginConfigs;
 import com.novarig.economy.EmitCapTracker;
@@ -113,11 +114,14 @@ public final class NovaRigPlugin extends JavaPlugin {
         );
 
         generatorService = new GeneratorService(
-                generatorRepository, energyRepository, configs, caps, ledgerService, items, notify, tutorial
+                generatorRepository, energyRepository, islandRepository, configs, caps, ledgerService, items, notify, tutorial
         );
         islandService = new IslandService(this, islandRepository, configs, ledgerService, worlds, items, notify);
         ChunkLoaderService chunkLoaders = new ChunkLoaderService(this, notify, dataSource);
         chunkLoaders.loadAllTickets();
+
+        BeltService beltService = new BeltService(this, configs, worlds, items, notify);
+        beltService.bootstrap();
 
         AuctionService auctionService = new AuctionService(
                 auctionRepository, ledgerService, configs, items, notify, tutorial
@@ -136,6 +140,7 @@ public final class NovaRigPlugin extends JavaPlugin {
                         islandService, generatorService, chunkLoaders, items, notify, tutorial, generatorGui),
                 this);
         getServer().getPluginManager().registerEvents(generatorGui, this);
+        getServer().getPluginManager().registerEvents(beltService, this);
 
         bind("novarig", new NovaRigCommand(ledgerService, generatorService, islandService, items, notify));
         bind("nova", new NovaMenuCommand(ledgerService, generatorService, islandService, notify));
@@ -150,6 +155,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         bind("auction", new AuctionCommand(auctionService, notify));
         bind("npc", new NpcCommand(npc, items, ledgerService, notify, tutorial));
         bind("store", new StoreCommand(notify));
+        bind("belt", new com.novarig.belt.BeltCommand(beltService, notify));
 
         int tickSeconds = Math.max(1, configs.islands().generatorTickSeconds());
         getServer().getScheduler().runTaskTimer(this, () -> {
@@ -162,7 +168,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         int regenSeconds = Math.max(30, configs.islands().oreRegen().intervalSeconds());
         getServer().getScheduler().runTaskTimer(this, oreRegen::tick, regenSeconds * 20L, regenSeconds * 20L);
 
-        getLogger().info("NovaRig Phase 1.5 online");
+        getLogger().info("NovaRig Phase 2 online");
     }
 
     private void bind(String name, org.bukkit.command.CommandExecutor executor) {

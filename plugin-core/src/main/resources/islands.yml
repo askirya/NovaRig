@@ -3,13 +3,18 @@ hub-world: novarig_hub
 plot-gap-chunks: 8
 size-chunks: 3
 max-size-chunks: 7
-# MVP single biome: volcanic passive isotope drip handled in IslandService
 biome: VOLCANIC
+biomes:
+  - ICE
+  - VOLCANIC
+  - MAGMATIC
+  - SHADOW
 interference-radius: 48.0
 interference-penalty: 0.03
 wear-min-factor: 0.25
 generator-tick-seconds: 5
 shield-default-on: true
+biome-change-bnova: "400"
 
 ore-regen:
   enabled: true
@@ -17,3 +22,10 @@ ore-regen:
   attempts-per-island: 6
   regolith-chance: 0.70
   quartz-chance: 0.25
+
+belt:
+  world: novarig_belt_debris
+  display-name: "Debris Field"
+  soft-pvp: true
+  asteroid-count: 40
+  radius: 180

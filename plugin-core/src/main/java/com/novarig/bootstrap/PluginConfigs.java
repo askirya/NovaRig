@@ -10,6 +10,7 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -58,7 +59,11 @@ public final class PluginConfigs {
         EnergySettings energy = new EnergySettings(
                 generatorsYaml.getDouble("energy.core-output", 5.0),
                 generatorsYaml.getDouble("energy.core-radius", 16.0),
-                generatorsYaml.getString("energy.place-material", "SEA_LANTERN")
+                generatorsYaml.getString("energy.place-material", "SEA_LANTERN"),
+                generatorsYaml.getBoolean("energy.priority-allocation", true),
+                generatorsYaml.getDouble("energy.rtg-output", 12.0),
+                generatorsYaml.getDouble("energy.rtg-radius", 10.0),
+                generatorsYaml.getString("energy.rtg-place-material", "REDSTONE_LAMP")
         );
 
         Map<String, GeneratorTypeConfig> gens = new HashMap<>();
@@ -79,7 +84,8 @@ public final class PluginConfigs {
                         s.getString("place-material", "GOLD_BLOCK"),
                         s.getString("fuel-item", ""),
                         s.getDouble("fuel-per-minute", 0),
-                        s.getInt("max-fuel", 64)
+                        s.getInt("max-fuel", 64),
+                        s.getInt("default-priority", 5)
                 ));
             }
         }
@@ -93,6 +99,20 @@ public final class PluginConfigs {
                 regen == null ? 0.25 : regen.getDouble("quartz-chance", 0.25)
         );
 
+        ConfigurationSection beltSec = islandsYaml.getConfigurationSection("belt");
+        BeltSettings belt = new BeltSettings(
+                beltSec == null ? "novarig_belt_debris" : beltSec.getString("world", "novarig_belt_debris"),
+                beltSec == null ? "Debris Field" : beltSec.getString("display-name", "Debris Field"),
+                beltSec == null || beltSec.getBoolean("soft-pvp", true),
+                beltSec == null ? 40 : beltSec.getInt("asteroid-count", 40),
+                beltSec == null ? 180 : beltSec.getInt("radius", 180)
+        );
+
+        List<String> biomes = islandsYaml.getStringList("biomes");
+        if (biomes.isEmpty()) {
+            biomes = List.of("ICE", "VOLCANIC", "MAGMATIC", "SHADOW");
+        }
+
         IslandSettings islands = new IslandSettings(
                 islandsYaml.getString("world", "novarig_islands"),
                 islandsYaml.getString("hub-world", "novarig_hub"),
@@ -100,12 +120,15 @@ public final class PluginConfigs {
                 islandsYaml.getInt("size-chunks", 3),
                 islandsYaml.getInt("max-size-chunks", 7),
                 islandsYaml.getString("biome", "VOLCANIC"),
+                biomes,
+                bd(islandsYaml, "biome-change-bnova", "400"),
                 islandsYaml.getDouble("interference-radius", 48.0),
                 islandsYaml.getDouble("interference-penalty", 0.03),
                 islandsYaml.getDouble("wear-min-factor", 0.25),
                 islandsYaml.getInt("generator-tick-seconds", 5),
                 islandsYaml.getBoolean("shield-default-on", true),
-                oreRegen
+                oreRegen,
+                belt
         );
 
         AuctionSettings auction = new AuctionSettings(
@@ -184,12 +207,15 @@ public final class PluginConfigs {
             int sizeChunks,
             int maxSizeChunks,
             String biome,
+            List<String> biomes,
+            BigDecimal biomeChangeCostBnova,
             double interferenceRadius,
             double interferencePenalty,
             double wearMinFactor,
             int generatorTickSeconds,
             boolean shieldDefaultOn,
-            OreRegenSettings oreRegen
+            OreRegenSettings oreRegen,
+            BeltSettings belt
     ) {
     }
 
@@ -202,7 +228,24 @@ public final class PluginConfigs {
     ) {
     }
 
-    public record EnergySettings(double coreOutput, double coreRadius, String placeMaterial) {
+    public record BeltSettings(
+            String world,
+            String displayName,
+            boolean softPvp,
+            int asteroidCount,
+            int radius
+    ) {
+    }
+
+    public record EnergySettings(
+            double coreOutput,
+            double coreRadius,
+            String placeMaterial,
+            boolean priorityAllocation,
+            double rtgOutput,
+            double rtgRadius,
+            String rtgPlaceMaterial
+    ) {
     }
 
     public record AuctionSettings(double feeRate, int maxListingsPerPlayer) {

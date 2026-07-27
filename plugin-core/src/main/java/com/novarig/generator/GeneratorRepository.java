@@ -30,6 +30,8 @@ public interface GeneratorRepository {
 
     void updateType(long id, String typeId);
 
+    void updatePriority(long id, int priority);
+
     void clearAccumulated(long id);
 
     void delete(long id);

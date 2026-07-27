@@ -48,6 +48,10 @@ public final class WorldService {
         return new Location(hubWorld, 0.5, 65, 0.5);
     }
 
+    public World ensureNamedVoidWorld(String name) {
+        return ensureVoidWorld(name);
+    }
+
     private void buildHubStation(World world) {
         int y = 64;
         for (int x = -12; x <= 12; x++) {
@@ -63,6 +67,7 @@ public final class WorldService {
         placeTerminal(world, 6, y + 1, 0, "NPC EXCHANGE", "/npc");
         placeTerminal(world, 0, y + 1, -6, "BANK", "/nova wallet");
         placeTerminal(world, 0, y + 1, 6, "ASTEROID GATE", "/is home");
+        placeTerminal(world, -6, y + 1, 6, "DEBRIS BELT", "/belt");
 
         world.getBlockAt(0, y + 1, 0).setType(Material.END_ROD, false);
         world.getBlockAt(0, y + 2, 0).setType(Material.SEA_LANTERN, false);

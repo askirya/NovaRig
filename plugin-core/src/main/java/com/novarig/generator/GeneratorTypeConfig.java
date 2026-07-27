@@ -10,10 +10,10 @@ public final class GeneratorTypeConfig {
     private final double wearPerMinute;
     private final String displayName;
     private final String placeMaterial;
-    /** Empty = no fuel. */
     private final String fuelItemId;
     private final double fuelPerMinute;
     private final int maxFuel;
+    private final int defaultPriority;
 
     public GeneratorTypeConfig(
             String id,
@@ -25,7 +25,8 @@ public final class GeneratorTypeConfig {
             String placeMaterial,
             String fuelItemId,
             double fuelPerMinute,
-            int maxFuel
+            int maxFuel,
+            int defaultPriority
     ) {
         this.id = id;
         this.basePerMinute = basePerMinute;
@@ -37,6 +38,7 @@ public final class GeneratorTypeConfig {
         this.fuelItemId = fuelItemId == null ? "" : fuelItemId;
         this.fuelPerMinute = fuelPerMinute;
         this.maxFuel = maxFuel;
+        this.defaultPriority = defaultPriority;
     }
 
     public String id() {
@@ -81,5 +83,9 @@ public final class GeneratorTypeConfig {
 
     public int maxFuel() {
         return maxFuel;
+    }
+
+    public int defaultPriority() {
+        return defaultPriority;
     }
 }

@@ -102,4 +102,8 @@ public final class IslandRecord {
     public IslandRecord withName(String name) {
         return new IslandRecord(playerId, plotIndex, sizeChunks, biome, shieldOn, world, centerX, centerY, centerZ, name);
     }
+
+    public IslandRecord withBiome(String biome) {
+        return new IslandRecord(playerId, plotIndex, sizeChunks, biome, shieldOn, world, centerX, centerY, centerZ, displayName);
+    }
 }

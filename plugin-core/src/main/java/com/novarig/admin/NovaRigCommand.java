@@ -162,6 +162,10 @@ public final class NovaRigCommand implements CommandExecutor, TabCompleter {
             case "solar", ItemKeys.SOLAR_MK1 -> items.solarMk1(amount);
             case "solarplus", ItemKeys.SOLAR_MK1_PLUS -> items.solarMk1Plus(amount);
             case "quantum", ItemKeys.QUANTUM_COLLECTOR -> items.quantumCollector(amount);
+            case "fusion", ItemKeys.FUSION_REACTOR -> items.fusionReactor(amount);
+            case "deut", "deuterium", ItemKeys.DEUTERIUM_CELL -> items.deuteriumCell(amount);
+            case "dark", ItemKeys.DARK_MATTER -> items.darkMatter(amount);
+            case "rtg" -> items.rtg(amount);
             case "loader", ItemKeys.CHUNK_LOADER -> items.chunkLoader(amount);
             default -> null;
         };
@@ -244,7 +248,7 @@ public final class NovaRigCommand implements CommandExecutor, TabCompleter {
                     .toList();
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
-            return List.of("regolith", "quartz", "isotope", "parts", "energy", "solar", "solarplus", "quantum", "loader").stream()
+            return List.of("regolith", "quartz", "isotope", "parts", "energy", "solar", "solarplus", "quantum", "fusion", "deut", "dark", "rtg", "loader").stream()
                     .filter(s -> s.startsWith(args[1].toLowerCase(Locale.ROOT)))
                     .toList();
         }

@@ -118,6 +118,10 @@ public final class AuctionService {
             case ItemKeys.SOLAR_MK1 -> items.solarMk1(amount);
             case ItemKeys.SOLAR_MK1_PLUS -> items.solarMk1Plus(amount);
             case ItemKeys.QUANTUM_COLLECTOR -> items.quantumCollector(amount);
+            case ItemKeys.FUSION_REACTOR -> items.fusionReactor(amount);
+            case ItemKeys.DEUTERIUM_CELL -> items.deuteriumCell(amount);
+            case ItemKeys.DARK_MATTER -> items.darkMatter(amount);
+            case ItemKeys.RTG -> items.rtg(amount);
             case ItemKeys.CHUNK_LOADER -> items.chunkLoader(amount);
             default -> new ItemStack(Material.STONE, amount);
         };

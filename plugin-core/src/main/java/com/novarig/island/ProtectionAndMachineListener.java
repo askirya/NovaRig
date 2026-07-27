@@ -67,7 +67,9 @@ public final class ProtectionAndMachineListener implements Listener {
             case ItemKeys.SOLAR_MK1 -> generators.placeGenerator(player, block, ItemKeys.SOLAR_MK1);
             case ItemKeys.SOLAR_MK1_PLUS -> generators.placeGenerator(player, block, ItemKeys.SOLAR_MK1_PLUS);
             case ItemKeys.QUANTUM_COLLECTOR -> generators.placeGenerator(player, block, ItemKeys.QUANTUM_COLLECTOR);
+            case ItemKeys.FUSION_REACTOR -> generators.placeGenerator(player, block, ItemKeys.FUSION_REACTOR);
             case ItemKeys.ENERGY_CORE -> generators.placeEnergyCore(player, block);
+            case ItemKeys.RTG -> generators.placeRtg(player, block);
             case ItemKeys.CHUNK_LOADER -> chunkLoaders.place(player, block);
             default -> false;
         };
@@ -89,7 +91,9 @@ public final class ProtectionAndMachineListener implements Listener {
         if (generators.at(block).isPresent()
                 || block.getType() == Material.SEA_LANTERN
                 || block.getType() == Material.GOLD_BLOCK
-                || block.getType() == Material.DIAMOND_BLOCK) {
+                || block.getType() == Material.DIAMOND_BLOCK
+                || block.getType() == Material.EMERALD_BLOCK
+                || block.getType() == Material.REDSTONE_LAMP) {
             generators.breakMachine(player, block, true);
         }
         if (chunkLoaders.at(block).isPresent() || block.getType() == Material.LODESTONE) {
@@ -103,12 +107,19 @@ public final class ProtectionAndMachineListener implements Listener {
 
         if (block.getType() == Material.COARSE_DIRT && islands.findAt(block.getLocation()).isPresent()) {
             event.setDropItems(false);
-            block.getWorld().dropItemNaturally(block.getLocation(), items.lunarRegolith(1));
+            int amount = MagmaticYield.roll(islands.oreYieldMultiplier(player.getUniqueId()));
+            block.getWorld().dropItemNaturally(block.getLocation(), items.lunarRegolith(amount));
             tutorial.onMineRegolith(player);
         }
         if (block.getType() == Material.NETHER_QUARTZ_ORE && islands.findAt(block.getLocation()).isPresent()) {
             event.setDropItems(false);
-            block.getWorld().dropItemNaturally(block.getLocation(), items.stellarQuartz(1));
+            int amount = MagmaticYield.roll(islands.oreYieldMultiplier(player.getUniqueId()));
+            block.getWorld().dropItemNaturally(block.getLocation(), items.stellarQuartz(amount));
+            if (islands.biomeOf(player.getUniqueId()) == AsteroidBiome.SHADOW
+                    && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.04) {
+                block.getWorld().dropItemNaturally(block.getLocation(), items.darkMatter(1));
+                notify.info(player, "Shadow vein • Dark Matter fragment");
+            }
         }
     }
 

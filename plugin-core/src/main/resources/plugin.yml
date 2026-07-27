@@ -3,7 +3,7 @@ version: ${version}
 main: com.novarig.NovaRigPlugin
 api-version: "1.21"
 authors: [NovaRig]
-description: Asteroid SkyBlock economy — Phase 1.5
+description: Asteroid SkyBlock economy — Phase 2
 website: https://github.com/askirya/NovaRig
 
 commands:
@@ -14,12 +14,12 @@ commands:
     permission: novarig.command
   nova:
     description: Generators and wallet menu
-    usage: /nova <gens|wallet>
+    usage: /nova <gens|wallet|power>
     aliases: [nrig]
     permission: novarig.command
   is:
     description: Asteroid island commands
-    usage: /is <home|info|expand|rename>
+    usage: /is <home|info|expand|rename|biome>
     aliases: [island, asteroid]
     permission: novarig.command
   spawn:
@@ -42,6 +42,11 @@ commands:
   store:
     description: Astral Credits store stub
     usage: /store
+    permission: novarig.command
+  belt:
+    description: Enter Debris Field belt
+    usage: /belt [enter|leave]
+    aliases: [debris]
     permission: novarig.command
 
 permissions:

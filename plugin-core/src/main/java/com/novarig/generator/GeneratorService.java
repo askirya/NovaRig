@@ -6,7 +6,12 @@ import com.novarig.economy.EmitCapTracker;
 import com.novarig.economy.InsufficientFundsException;
 import com.novarig.economy.LedgerReason;
 import com.novarig.economy.LedgerService;
+import com.novarig.energy.EnergyNode;
+import com.novarig.energy.EnergyPriorityAllocator;
 import com.novarig.energy.EnergyRepository;
+import com.novarig.island.AsteroidBiome;
+import com.novarig.island.IslandRecord;
+import com.novarig.island.IslandRepository;
 import com.novarig.notify.SystemNotify;
 import com.novarig.resource.CustomItems;
 import com.novarig.resource.ItemKeys;
@@ -21,15 +26,19 @@ import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public final class GeneratorService {
     private final GeneratorRepository generators;
     private final EnergyRepository energy;
+    private final IslandRepository islands;
     private final Map<String, GeneratorTypeConfig> types;
     private final PluginConfigs.IslandSettings islandSettings;
     private final PluginConfigs.EconomySettings economy;
@@ -43,6 +52,7 @@ public final class GeneratorService {
     public GeneratorService(
             GeneratorRepository generators,
             EnergyRepository energy,
+            IslandRepository islands,
             PluginConfigs configs,
             EmitCapTracker caps,
             LedgerService ledger,
@@ -52,6 +62,7 @@ public final class GeneratorService {
     ) {
         this.generators = generators;
         this.energy = energy;
+        this.islands = islands;
         this.types = configs.generators();
         this.islandSettings = configs.islands();
         this.economy = configs.economy();
@@ -95,50 +106,49 @@ public final class GeneratorService {
         block.setType(material, false);
         Instant now = Instant.now();
         GeneratorRecord draft = new GeneratorRecord(
-                0L,
-                player.getUniqueId(),
-                typeId,
-                block.getWorld().getName(),
-                block.getX(),
-                block.getY(),
-                block.getZ(),
-                0,
-                0,
-                BigDecimal.ZERO.setScale(8),
-                BigDecimal.ZERO.setScale(8),
-                now,
-                false,
-                GeneratorStatus.STOPPED
+                0L, player.getUniqueId(), typeId,
+                block.getWorld().getName(), block.getX(), block.getY(), block.getZ(),
+                0, 0, type.defaultPriority(),
+                BigDecimal.ZERO.setScale(8), BigDecimal.ZERO.setScale(8),
+                now, false, GeneratorStatus.STOPPED
         );
         generators.insert(draft);
         tutorial.onGeneratorPlaced(player);
-        notify.info(player, type.displayName() + " online — awaiting energy"
-                + (type.requiresFuel() ? " & fuel" : ""));
+        notify.info(player, type.displayName() + " online — priority " + type.defaultPriority()
+                + (type.requiresFuel() ? " • needs fuel" : ""));
         return true;
     }
 
     public boolean placeEnergyCore(Player player, Block block) {
+        return placeEnergyNode(player, block, energySettings.coreOutput(), energySettings.coreRadius(),
+                energySettings.placeMaterial(), "Energy Core");
+    }
+
+    public boolean placeRtg(Player player, Block block) {
+        return placeEnergyNode(player, block, energySettings.rtgOutput(), energySettings.rtgRadius(),
+                energySettings.rtgPlaceMaterial(), "RTG Reactor");
+    }
+
+    private boolean placeEnergyNode(
+            Player player, Block block, double output, double radius, String placeMaterial, String label
+    ) {
         if (energy.findByLocation(block.getWorld().getName(), block.getX(), block.getY(), block.getZ()).isPresent()) {
             notify.warn(player, "Energy node slot occupied");
             return false;
         }
-        Material material = Material.matchMaterial(energySettings.placeMaterial());
+        Material material = Material.matchMaterial(placeMaterial);
         if (material == null) {
             material = Material.SEA_LANTERN;
         }
         block.setType(material, false);
-        energy.insert(new com.novarig.energy.EnergyNode(
-                0L,
-                player.getUniqueId(),
-                block.getWorld().getName(),
-                block.getX(),
-                block.getY(),
-                block.getZ(),
-                energySettings.coreOutput(),
-                energySettings.coreRadius()
+        energy.insert(new EnergyNode(
+                0L, player.getUniqueId(), block.getWorld().getName(),
+                block.getX(), block.getY(), block.getZ(), output, radius
         ));
-        tutorial.onEnergyPlaced(player);
-        notify.info(player, "Energy Core radiating • r=" + (int) energySettings.coreRadius());
+        if (label.contains("Energy Core")) {
+            tutorial.onEnergyPlaced(player);
+        }
+        notify.info(player, label + " radiating • " + output + " EU / r=" + (int) radius);
         return true;
     }
 
@@ -163,7 +173,11 @@ public final class GeneratorService {
                     }
                     energy.delete(n.id());
                     if (dropItems && player.getGameMode() != GameMode.CREATIVE) {
-                        block.getWorld().dropItemNaturally(block.getLocation(), items.energyCore(1));
+                        boolean rtg = Math.abs(n.outputEu() - energySettings.rtgOutput()) < 0.01;
+                        block.getWorld().dropItemNaturally(
+                                block.getLocation(),
+                                rtg ? items.rtg(1) : items.energyCore(1)
+                        );
                     }
                 });
     }
@@ -172,12 +186,72 @@ public final class GeneratorService {
         Instant now = Instant.now();
         long nowMs = now.toEpochMilli();
         Map<UUID, Boolean> online = new HashMap<>();
-        for (GeneratorRecord generator : generators.findAll()) {
-            tickOne(generator, now, nowMs, online);
+        Map<UUID, List<GeneratorRecord>> byOwner = new HashMap<>();
+        for (GeneratorRecord g : generators.findAll()) {
+            byOwner.computeIfAbsent(g.ownerId(), id -> new ArrayList<>()).add(g);
+        }
+        for (Map.Entry<UUID, List<GeneratorRecord>> entry : byOwner.entrySet()) {
+            Set<Long> powered = resolvePowered(entry.getValue());
+            for (GeneratorRecord g : entry.getValue()) {
+                tickOne(g, now, nowMs, online, powered.contains(g.id()));
+            }
         }
     }
 
-    private void tickOne(GeneratorRecord g, Instant now, long nowMs, Map<UUID, Boolean> onlineCache) {
+    private Set<Long> resolvePowered(List<GeneratorRecord> gens) {
+        if (!energySettings.priorityAllocation()) {
+            Set<Long> all = new HashSet<>();
+            for (GeneratorRecord g : gens) {
+                GeneratorTypeConfig type = types.get(g.typeId());
+                if (type == null) {
+                    continue;
+                }
+                double available = energy.availableEnergyAt(g.world(), g.x(), g.y(), g.z());
+                if (available >= type.energyRequired()) {
+                    all.add(g.id());
+                }
+            }
+            return all;
+        }
+
+        List<EnergyPriorityAllocator.Demand> demands = new ArrayList<>();
+        Set<Long> coveringNodeIds = new HashSet<>();
+        double supply = 0;
+        List<EnergyNode> nodes = energy.findAll();
+
+        for (GeneratorRecord g : gens) {
+            GeneratorTypeConfig type = types.get(g.typeId());
+            if (type == null) {
+                continue;
+            }
+            World world = Bukkit.getWorld(g.world());
+            if (world == null) {
+                continue;
+            }
+            boolean linked = false;
+            for (EnergyNode node : nodes) {
+                if (!node.ownerId().equals(g.ownerId())) {
+                    continue;
+                }
+                if (node.covers(g.world(), g.x(), g.y(), g.z())) {
+                    linked = true;
+                    if (coveringNodeIds.add(node.id())) {
+                        supply += node.outputEu();
+                    }
+                }
+            }
+            boolean skyOk = !type.requiresSky() || hasSkyAccess(world, g.x(), g.y(), g.z());
+            boolean fuelOk = FuelCalculator.hasFuelForTick(g.fuelAmount(), type.requiresFuel());
+            if (linked && skyOk && fuelOk) {
+                demands.add(new EnergyPriorityAllocator.Demand(g.id(), type.energyRequired(), g.energyPriority()));
+            }
+        }
+        return EnergyPriorityAllocator.allocate(supply, demands);
+    }
+
+    private void tickOne(
+            GeneratorRecord g, Instant now, long nowMs, Map<UUID, Boolean> onlineCache, boolean powered
+    ) {
         GeneratorTypeConfig type = types.get(g.typeId());
         if (type == null) {
             return;
@@ -187,12 +261,18 @@ public final class GeneratorService {
             return;
         }
 
-        double available = energy.availableEnergyAt(g.world(), g.x(), g.y(), g.z());
-        boolean energyOk = available >= type.energyRequired();
+        AsteroidBiome biome = islands.findByPlayer(g.ownerId())
+                .map(IslandRecord::biome)
+                .map(AsteroidBiome::parse)
+                .orElse(AsteroidBiome.VOLCANIC);
+
         boolean skyOk = !type.requiresSky() || hasSkyAccess(world, g.x(), g.y(), g.z());
         boolean fuelOk = FuelCalculator.hasFuelForTick(g.fuelAmount(), type.requiresFuel());
+        double energyFactor = (powered && skyOk && fuelOk) ? 1.0 : 0.0;
+        if (type.requiresSky()) {
+            energyFactor *= biome.solarMultiplier();
+        }
 
-        double energyFactor = (energyOk && skyOk && fuelOk) ? 1.0 : 0.0;
         int same = generators.countSameTypeNear(
                 g.typeId(), g.world(), g.x(), g.y(), g.z(),
                 islandSettings.interferenceRadius(), g.id()
@@ -210,12 +290,6 @@ public final class GeneratorService {
         if (type.requiresFuel() && energyFactor > 0 && elapsed > 0) {
             int burned = FuelCalculator.consume(fuelLeft, type.fuelPerMinute(), elapsed);
             fuelLeft = Math.max(0, fuelLeft - burned);
-            if (burned > 0 && fuelLeft == 0) {
-                // partial tick without fuel: stop further emit this cycle if we ran dry mid-way
-                if (!FuelCalculator.hasFuelForTick(fuelLeft, true)) {
-                    // keep whatever we already computed with energyFactor 1 for this window; next tick stops
-                }
-            }
         }
 
         BigDecimal gross = GeneratorTickCalculator.grossEmit(
@@ -233,7 +307,8 @@ public final class GeneratorService {
 
         double newWear = g.wear();
         if (energyFactor > 0 && elapsed > 0) {
-            newWear = GeneratorTickCalculator.applyWear(g.wear(), type.wearPerMinute(), elapsed);
+            double wearRate = type.wearPerMinute() * biome.wearMultiplier();
+            newWear = GeneratorTickCalculator.applyWear(g.wear(), wearRate, elapsed);
         }
 
         GeneratorStatus status;
@@ -247,21 +322,18 @@ public final class GeneratorService {
             status = GeneratorStatus.ACTIVE;
         }
 
+        boolean energyOkFlag = powered && skyOk && fuelOk;
         generators.updateTickState(
-                g.id(),
-                newWear,
-                fuelLeft,
+                g.id(), newWear, fuelLeft,
                 g.accumulatedNova().add(liquid),
                 g.accumulatedBnova().add(bound),
-                now,
-                energyOk && skyOk && fuelOk,
-                status
+                now, energyOkFlag, status
         );
 
         Player owner = Bukkit.getPlayer(g.ownerId());
         if (owner != null) {
-            if (!energyOk) {
-                notify.quiet(owner, "Generator #" + g.id() + " stopped — no energy");
+            if (!powered) {
+                notify.quiet(owner, "Generator #" + g.id() + " stopped — low priority / no energy");
             } else if (!skyOk && type.requiresSky()) {
                 notify.quiet(owner, "Generator #" + g.id() + " stopped — no sky access");
             } else if (!fuelOk && type.requiresFuel()) {
@@ -310,13 +382,8 @@ public final class GeneratorService {
             return false;
         }
         generators.updateTickState(
-                g.id(),
-                0,
-                g.fuelAmount(),
-                g.accumulatedNova(),
-                g.accumulatedBnova(),
-                g.lastProcessedAt(),
-                g.energyOk(),
+                g.id(), 0, g.fuelAmount(), g.accumulatedNova(), g.accumulatedBnova(),
+                g.lastProcessedAt(), g.energyOk(),
                 g.energyOk() ? GeneratorStatus.ACTIVE : GeneratorStatus.STOPPED
         );
         notify.info(player, "Generator #" + g.id() + " repaired");
@@ -349,16 +416,26 @@ public final class GeneratorService {
             return false;
         }
         generators.updateTickState(
-                g.id(),
-                g.wear(),
-                g.fuelAmount() + taken,
-                g.accumulatedNova(),
-                g.accumulatedBnova(),
-                g.lastProcessedAt(),
-                g.energyOk(),
-                g.status()
+                g.id(), g.wear(), g.fuelAmount() + taken,
+                g.accumulatedNova(), g.accumulatedBnova(),
+                g.lastProcessedAt(), g.energyOk(), g.status()
         );
         notify.info(player, "Refueled #" + g.id() + " +" + taken + " (tank " + (g.fuelAmount() + taken) + "/" + type.maxFuel() + ")");
+        return true;
+    }
+
+    public boolean setPriority(Player player, long generatorId, int priority) {
+        Optional<GeneratorRecord> opt = generators.findById(generatorId);
+        if (opt.isEmpty()) {
+            return false;
+        }
+        GeneratorRecord g = opt.get();
+        if (!g.ownerId().equals(player.getUniqueId()) && !player.hasPermission("novarig.admin")) {
+            return false;
+        }
+        int p = Math.max(1, Math.min(10, priority));
+        generators.updatePriority(g.id(), p);
+        notify.info(player, "Generator #" + g.id() + " priority set to " + p);
         return true;
     }
 
@@ -392,12 +469,8 @@ public final class GeneratorService {
         }
         try {
             ledger.debit(
-                    player.getUniqueId(),
-                    Currency.BNOVA,
-                    economy.solarUpgradeCostBnova(),
-                    LedgerReason.OTHER,
-                    "upgrade",
-                    String.valueOf(g.id())
+                    player.getUniqueId(), Currency.BNOVA, economy.solarUpgradeCostBnova(),
+                    LedgerReason.OTHER, "upgrade", String.valueOf(g.id())
             );
         } catch (InsufficientFundsException e) {
             notify.warn(player, "Need " + economy.solarUpgradeCostBnova().toPlainString() + " bNOVA");
@@ -406,16 +479,6 @@ public final class GeneratorService {
         generators.updateType(g.id(), ItemKeys.SOLAR_MK1_PLUS);
         notify.info(player, "Generator #" + g.id() + " upgraded to Solar Mk.I+");
         return true;
-    }
-
-    private int countItem(Player player, String itemId) {
-        int total = 0;
-        for (ItemStack stack : player.getInventory().getContents()) {
-            if (items.is(stack, itemId)) {
-                total += stack.getAmount();
-            }
-        }
-        return total;
     }
 
     public double hashratePerMinute(UUID playerId) {
@@ -444,11 +507,43 @@ public final class GeneratorService {
         return InterferenceCalculator.factor(same, islandSettings.interferencePenalty());
     }
 
+    public PowerSnapshot powerSnapshot(UUID playerId) {
+        List<GeneratorRecord> gens = generators.findByOwner(playerId);
+        Set<Long> powered = resolvePowered(gens);
+        double demand = 0;
+        double supply = 0;
+        Set<Long> nodes = new HashSet<>();
+        for (GeneratorRecord g : gens) {
+            GeneratorTypeConfig type = types.get(g.typeId());
+            if (type == null) {
+                continue;
+            }
+            demand += type.energyRequired();
+            for (EnergyNode node : energy.findByOwner(playerId)) {
+                if (node.covers(g.world(), g.x(), g.y(), g.z()) && nodes.add(node.id())) {
+                    supply += node.outputEu();
+                }
+            }
+        }
+        return new PowerSnapshot(supply, demand, powered.size(), gens.size());
+    }
+
+    private int countItem(Player player, String itemId) {
+        int total = 0;
+        for (ItemStack stack : player.getInventory().getContents()) {
+            if (items.is(stack, itemId)) {
+                total += stack.getAmount();
+            }
+        }
+        return total;
+    }
+
     private ItemStack itemForType(String typeId) {
         return switch (typeId) {
             case ItemKeys.SOLAR_MK1 -> items.solarMk1(1);
             case ItemKeys.SOLAR_MK1_PLUS -> items.solarMk1Plus(1);
             case ItemKeys.QUANTUM_COLLECTOR -> items.quantumCollector(1);
+            case ItemKeys.FUSION_REACTOR -> items.fusionReactor(1);
             default -> null;
         };
     }
@@ -487,5 +582,8 @@ public final class GeneratorService {
         static CollectResult fail(String message) {
             return new CollectResult(false, message, BigDecimal.ZERO, BigDecimal.ZERO);
         }
+    }
+
+    public record PowerSnapshot(double supply, double demand, int poweredGens, int totalGens) {
     }
 }

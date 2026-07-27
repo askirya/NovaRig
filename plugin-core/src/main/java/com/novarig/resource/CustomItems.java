@@ -53,6 +53,22 @@ public final class CustomItems {
         return tagged(Material.DIAMOND_BLOCK, amount, ItemKeys.QUANTUM_COLLECTOR, "Quantum Collector", "Burns Stellar Quartz");
     }
 
+    public ItemStack fusionReactor(int amount) {
+        return tagged(Material.EMERALD_BLOCK, amount, ItemKeys.FUSION_REACTOR, "Fusion Reactor", "Burns Deuterium Cells");
+    }
+
+    public ItemStack deuteriumCell(int amount) {
+        return tagged(Material.LIGHT_BLUE_DYE, amount, ItemKeys.DEUTERIUM_CELL, "Deuterium Cell", "Fusion fuel");
+    }
+
+    public ItemStack darkMatter(int amount) {
+        return tagged(Material.BLACK_DYE, amount, ItemKeys.DARK_MATTER, "Dark Matter", "Rare shadowed residue");
+    }
+
+    public ItemStack rtg(int amount) {
+        return tagged(Material.REDSTONE_LAMP, amount, ItemKeys.RTG, "RTG Reactor", "Dense offline power");
+    }
+
     public ItemStack chunkLoader(int amount) {
         return tagged(Material.LODESTONE, amount, ItemKeys.CHUNK_LOADER, "Chunk Loader", "Keeps chunk loaded for offline emit");
     }

@@ -61,7 +61,8 @@ public final class InMemoryGeneratorRepository implements GeneratorRepository {
         }
         byId.put(id, new GeneratorRecord(
                 g.id(), g.ownerId(), g.typeId(), g.world(), g.x(), g.y(), g.z(),
-                wear, fuelAmount, accumulatedNova, accumulatedBnova, lastProcessedAt, energyOk, status
+                wear, fuelAmount, g.energyPriority(), accumulatedNova, accumulatedBnova,
+                lastProcessedAt, energyOk, status
         ));
     }
 
@@ -73,7 +74,21 @@ public final class InMemoryGeneratorRepository implements GeneratorRepository {
         }
         byId.put(id, new GeneratorRecord(
                 g.id(), g.ownerId(), typeId, g.world(), g.x(), g.y(), g.z(),
-                g.wear(), g.fuelAmount(), g.accumulatedNova(), g.accumulatedBnova(),
+                g.wear(), g.fuelAmount(), g.energyPriority(), g.accumulatedNova(), g.accumulatedBnova(),
+                g.lastProcessedAt(), g.energyOk(), g.status()
+        ));
+    }
+
+    @Override
+    public void updatePriority(long id, int priority) {
+        GeneratorRecord g = byId.get(id);
+        if (g == null) {
+            return;
+        }
+        int p = Math.max(1, Math.min(10, priority));
+        byId.put(id, new GeneratorRecord(
+                g.id(), g.ownerId(), g.typeId(), g.world(), g.x(), g.y(), g.z(),
+                g.wear(), g.fuelAmount(), p, g.accumulatedNova(), g.accumulatedBnova(),
                 g.lastProcessedAt(), g.energyOk(), g.status()
         ));
     }
@@ -86,7 +101,8 @@ public final class InMemoryGeneratorRepository implements GeneratorRepository {
         }
         byId.put(id, new GeneratorRecord(
                 g.id(), g.ownerId(), g.typeId(), g.world(), g.x(), g.y(), g.z(),
-                g.wear(), g.fuelAmount(), BigDecimal.ZERO.setScale(8), BigDecimal.ZERO.setScale(8),
+                g.wear(), g.fuelAmount(), g.energyPriority(),
+                BigDecimal.ZERO.setScale(8), BigDecimal.ZERO.setScale(8),
                 g.lastProcessedAt(), g.energyOk(), g.status()
         ));
     }
@@ -120,7 +136,8 @@ public final class InMemoryGeneratorRepository implements GeneratorRepository {
     private static GeneratorRecord copy(long id, GeneratorRecord draft) {
         return new GeneratorRecord(
                 id, draft.ownerId(), draft.typeId(), draft.world(), draft.x(), draft.y(), draft.z(),
-                draft.wear(), draft.fuelAmount(), draft.accumulatedNova(), draft.accumulatedBnova(),
+                draft.wear(), draft.fuelAmount(), draft.energyPriority(),
+                draft.accumulatedNova(), draft.accumulatedBnova(),
                 draft.lastProcessedAt(), draft.energyOk(), draft.status()
         );
     }

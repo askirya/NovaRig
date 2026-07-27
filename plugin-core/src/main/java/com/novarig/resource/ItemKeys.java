@@ -28,5 +28,9 @@ public final class ItemKeys {
     public static final String SOLAR_MK1 = "solar_mk1";
     public static final String SOLAR_MK1_PLUS = "solar_mk1_plus";
     public static final String QUANTUM_COLLECTOR = "quantum_collector";
+    public static final String FUSION_REACTOR = "fusion_reactor";
+    public static final String DEUTERIUM_CELL = "deuterium_cell";
+    public static final String DARK_MATTER = "dark_matter";
+    public static final String RTG = "rtg";
     public static final String CHUNK_LOADER = "chunk_loader";
 }
