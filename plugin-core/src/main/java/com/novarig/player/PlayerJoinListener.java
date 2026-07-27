@@ -52,6 +52,15 @@ public final class PlayerJoinListener implements Listener {
         }
         hud.refresh(player);
         offerResourcePack(player);
+        com.novarig.ui.CosmicTheme.flashTitle(
+                player,
+                first ? "WELCOME ABOARD" : "LINK RESTORED",
+                first ? "Your asteroid awaits · /nova" : "Nebula systems online"
+        );
+        if (first) {
+            notify.panel(player, "NOVARIG");
+            player.sendMessage(com.novarig.ui.CosmicTheme.tip("Open /nova for the holo hub · place Energy Core + Solar"));
+        }
     }
 
     private void offerResourcePack(org.bukkit.entity.Player player) {

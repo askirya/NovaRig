@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class CustomItems {
-    private static final TextColor ACCENT = TextColor.color(0x4FC3F7);
+    private static final TextColor ACCENT = TextColor.color(0xB388FF);
     private static final String PACK_NAMESPACE = "novarig";
 
     private final ItemKeys keys;

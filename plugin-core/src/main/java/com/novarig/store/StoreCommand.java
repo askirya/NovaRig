@@ -1,8 +1,7 @@
 package com.novarig.store;
 
 import com.novarig.notify.SystemNotify;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import com.novarig.ui.CosmicTheme;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -35,15 +34,19 @@ public final class StoreCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
-            notify.info(player, "ASTRAL STORE — pay for convenience & style, never emit power");
+            notify.panel(player, "ASTRAL STORE");
+            player.sendMessage(CosmicTheme.line("Rule", "convenience & style — never emit %"));
             pass.info(player);
+            CosmicTheme.chime(player);
             return true;
         }
         if (args[0].equalsIgnoreCase("buy") || args[0].equalsIgnoreCase("pass")) {
-            pass.purchase(player);
+            if (pass.purchase(player)) {
+                CosmicTheme.flashTitle(player, "PASS ACTIVE", "QoL unlocked · no emit boost");
+            }
             return true;
         }
-        player.sendMessage(Component.text("  /store info | /store buy", NamedTextColor.GRAY));
+        player.sendMessage(CosmicTheme.tip("/store info | /store buy"));
         return true;
     }
 

@@ -6,9 +6,11 @@ import com.novarig.generator.GeneratorTypeConfig;
 import com.novarig.notify.SystemNotify;
 import com.novarig.resource.ItemKeys;
 import com.novarig.store.PassService;
+import com.novarig.ui.CosmicTheme;
+import com.novarig.ui.GuiChrome;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -20,12 +22,11 @@ import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public final class GeneratorGui implements Listener {
-    private static final TextColor ACCENT = TextColor.color(0x4FC3F7);
-
     private final GeneratorService generators;
     private final PassService pass;
     private final SystemNotify notify;
@@ -48,54 +49,53 @@ public final class GeneratorGui implements Listener {
             return;
         }
         Holder holder = new Holder(generatorId);
-        Inventory inv = Bukkit.createInventory(holder, 27, Component.text("NovaRig Gen #" + generatorId, ACCENT));
+        Inventory inv = Bukkit.createInventory(holder, 45, CosmicTheme.guiTitle("GEN #" + generatorId));
         holder.inventory = inv;
-        inv.setItem(10, statusItem(g));
-        inv.setItem(12, button(Material.HOPPER, "Collect", "Move buffered tokens to wallet", NamedTextColor.AQUA));
-        inv.setItem(14, button(Material.ANVIL, "Repair", "Consumes Basic Parts", NamedTextColor.GOLD));
-        inv.setItem(16, button(Material.QUARTZ, "Refuel +8", "Deposit fuel from inventory", NamedTextColor.LIGHT_PURPLE));
-        inv.setItem(20, button(Material.REDSTONE_TORCH, "Priority -", "Lower power priority", NamedTextColor.RED));
-        inv.setItem(24, button(Material.GLOWSTONE_DUST, "Priority +", "Higher power priority", NamedTextColor.GREEN));
+        GuiChrome.fillBorder(inv);
+
+        inv.setItem(13, statusItem(g));
+        inv.setItem(20, GuiChrome.button(Material.HOPPER, "◈ COLLECT", "Pull buffered NOVA / bNOVA", "into your nebula wallet"));
+        inv.setItem(22, GuiChrome.button(Material.ANVIL, "◈ REPAIR", "Restore wear with Basic Parts",
+                pass.hasPass(player.getUniqueId()) ? "Pass: 1 free repair / day" : "Needs Basic Parts"));
+        inv.setItem(24, GuiChrome.button(Material.AMETHYST_SHARD, "◈ REFUEL +8", "Deposit fuel from inventory"));
+        inv.setItem(30, GuiChrome.button(Material.REDSTONE_TORCH, "◇ PRIORITY −", "Lower power priority"));
+        inv.setItem(32, GuiChrome.button(Material.GLOWSTONE_DUST, "◇ PRIORITY +", "Raise power priority"));
         if (ItemKeys.SOLAR_MK1.equals(g.typeId())) {
-            inv.setItem(22, button(Material.NETHER_STAR, "Upgrade Mk.I+", "bNOVA + parts sink", NamedTextColor.YELLOW));
+            inv.setItem(40, GuiChrome.button(Material.NETHER_STAR, "★ UPGRADE Mk.I+", "bNOVA + parts sink"));
         }
+        inv.setItem(4, GuiChrome.buttonNamed(
+                Material.END_CRYSTAL,
+                Component.text("HOLO TERMINAL", CosmicTheme.CYBER).decorate(TextDecoration.BOLD),
+                Component.text("Touch a glyph to operate", CosmicTheme.MUTED)
+        ));
+        CosmicTheme.pulse(player);
         player.openInventory(inv);
     }
 
     private ItemStack statusItem(GeneratorRecord g) {
-        ItemStack stack = new ItemStack(Material.PAPER);
+        ItemStack stack = new ItemStack(Material.PURPLE_DYE);
         ItemMeta meta = stack.getItemMeta();
         GeneratorTypeConfig type = generators.type(g.typeId()).orElse(null);
         String typeName = type == null ? g.typeId() : type.displayName();
-        NamedTextColor color = switch (g.status()) {
-            case ACTIVE -> NamedTextColor.GREEN;
-            case DEGRADED -> NamedTextColor.YELLOW;
-            case STOPPED -> NamedTextColor.RED;
-        };
+        NamedTextColor color = CosmicTheme.statusColor(g.status().name());
         double eff = generators.interferenceFactor(g) * 100.0;
-        meta.displayName(Component.text("Status: " + g.status().name(), color));
-        List<Component> lore = new java.util.ArrayList<>(List.of(
-                Component.text(typeName, ACCENT),
-                Component.text(String.format("Efficiency (interference): %.1f%%", eff), NamedTextColor.GRAY),
-                Component.text(String.format("Wear: %.1f%%", g.wear() * 100.0), NamedTextColor.GRAY),
-                Component.text("Energy/Fuel OK: " + (g.energyOk() ? "YES" : "NO"), NamedTextColor.GRAY),
-                Component.text("Priority: " + g.energyPriority() + "/10", NamedTextColor.YELLOW),
-                Component.text("Buffered NOVA: " + g.accumulatedNova().toPlainString(), NamedTextColor.WHITE),
-                Component.text("Buffered bNOVA: " + g.accumulatedBnova().toPlainString(), NamedTextColor.WHITE)
+        meta.displayName(Component.text("◈ " + g.status().name(), color)
+                .decorate(TextDecoration.BOLD)
+                .decoration(TextDecoration.ITALIC, false));
+        List<Component> lore = new ArrayList<>(List.of(
+                Component.text(typeName, CosmicTheme.PLASMA).decoration(TextDecoration.ITALIC, false),
+                Component.text(String.format("Efficiency  %.1f%%", eff), CosmicTheme.AURORA).decoration(TextDecoration.ITALIC, false),
+                Component.text(String.format("Wear  %.1f%%", g.wear() * 100.0), CosmicTheme.MUTED).decoration(TextDecoration.ITALIC, false),
+                Component.text("Energy  " + (g.energyOk() ? "STABLE" : "CRITICAL"), CosmicTheme.STAR).decoration(TextDecoration.ITALIC, false),
+                Component.text("Priority  " + g.energyPriority() + " / 10", CosmicTheme.GOLD).decoration(TextDecoration.ITALIC, false),
+                Component.text("Buffer NOVA  " + g.accumulatedNova().toPlainString(), CosmicTheme.OK).decoration(TextDecoration.ITALIC, false),
+                Component.text("Buffer bNOVA  " + g.accumulatedBnova().toPlainString(), CosmicTheme.NEBULA).decoration(TextDecoration.ITALIC, false)
         ));
         if (type != null && type.requiresFuel()) {
-            lore.add(Component.text("Fuel: " + g.fuelAmount() + "/" + type.maxFuel() + " (" + type.fuelItemId() + ")", NamedTextColor.LIGHT_PURPLE));
+            lore.add(Component.text("Fuel  " + g.fuelAmount() + "/" + type.maxFuel() + " · " + type.fuelItemId(),
+                    CosmicTheme.CYBER).decoration(TextDecoration.ITALIC, false));
         }
         meta.lore(lore);
-        stack.setItemMeta(meta);
-        return stack;
-    }
-
-    private static ItemStack button(Material material, String name, String lore, NamedTextColor color) {
-        ItemStack stack = new ItemStack(material);
-        ItemMeta meta = stack.getItemMeta();
-        meta.displayName(Component.text(name, color));
-        meta.lore(List.of(Component.text(lore, NamedTextColor.GRAY)));
         stack.setItemMeta(meta);
         return stack;
     }
@@ -109,31 +109,43 @@ public final class GeneratorGui implements Listener {
         if (!(event.getWhoClicked() instanceof Player player)) {
             return;
         }
+        if (event.getRawSlot() >= event.getInventory().getSize()) {
+            return;
+        }
         int slot = event.getRawSlot();
-        if (slot == 12) {
-            var result = generators.collect(player, holder.generatorId);
-            if (!result.success()) {
-                notify.warn(player, result.message());
+        switch (slot) {
+            case 20 -> {
+                var result = generators.collect(player, holder.generatorId);
+                if (!result.success()) {
+                    notify.warn(player, result.message());
+                }
+                player.closeInventory();
             }
-            player.closeInventory();
-        } else if (slot == 14) {
-            boolean free = pass.tryFreeRepair(player);
-            generators.repair(player, holder.generatorId, free);
-            open(player, holder.generatorId);
-        } else if (slot == 16) {
-            generators.refuel(player, holder.generatorId, 8);
-            open(player, holder.generatorId);
-        } else if (slot == 20) {
-            generators.find(holder.generatorId).ifPresent(g ->
-                    generators.setPriority(player, holder.generatorId, g.energyPriority() - 1));
-            open(player, holder.generatorId);
-        } else if (slot == 24) {
-            generators.find(holder.generatorId).ifPresent(g ->
-                    generators.setPriority(player, holder.generatorId, g.energyPriority() + 1));
-            open(player, holder.generatorId);
-        } else if (slot == 22) {
-            generators.upgradeSolar(player, holder.generatorId);
-            open(player, holder.generatorId);
+            case 22 -> {
+                boolean free = pass.tryFreeRepair(player);
+                generators.repair(player, holder.generatorId, free);
+                open(player, holder.generatorId);
+            }
+            case 24 -> {
+                generators.refuel(player, holder.generatorId, 8);
+                open(player, holder.generatorId);
+            }
+            case 30 -> {
+                generators.find(holder.generatorId).ifPresent(g ->
+                        generators.setPriority(player, holder.generatorId, g.energyPriority() - 1));
+                open(player, holder.generatorId);
+            }
+            case 32 -> {
+                generators.find(holder.generatorId).ifPresent(g ->
+                        generators.setPriority(player, holder.generatorId, g.energyPriority() + 1));
+                open(player, holder.generatorId);
+            }
+            case 40 -> {
+                generators.upgradeSolar(player, holder.generatorId);
+                open(player, holder.generatorId);
+            }
+            default -> {
+            }
         }
     }
 

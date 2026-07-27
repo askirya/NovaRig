@@ -56,6 +56,7 @@ import com.novarig.resource.RecipeRegistrar;
 import com.novarig.store.PassService;
 import com.novarig.store.StoreCommand;
 import com.novarig.tutorial.TutorialService;
+import com.novarig.ui.NovaHubGui;
 import com.novarig.ui.HudService;
 import com.novarig.world.ChunkLoaderService;
 import com.novarig.world.WorldService;
@@ -144,7 +145,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         chunkLoaders.loadAllTickets();
         AutoDrillService autoDrills = new AutoDrillService(this, items, notify, dataSource);
 
-        BeltService beltService = new BeltService(this, configs, worlds, items, notify);
+        BeltService beltService = new BeltService(this, configs, worlds, items, notify, ledgerService);
         beltService.bootstrap();
 
         AuctionService auctionService = new AuctionService(
@@ -170,6 +171,7 @@ public final class NovaRigPlugin extends JavaPlugin {
 
         hudService = new HudService(ledgerService, generatorService, passService);
         GeneratorGui generatorGui = new GeneratorGui(generatorService, passService, notify);
+        NovaHubGui novaHub = new NovaHubGui(ledgerService, generatorService, islandService, notify);
         OreRegenService oreRegen = new OreRegenService(this, islandService, configs);
 
         getServer().getPluginManager().registerEvents(
@@ -180,15 +182,17 @@ public final class NovaRigPlugin extends JavaPlugin {
                         generatorGui, raidService),
                 this);
         getServer().getPluginManager().registerEvents(generatorGui, this);
+        getServer().getPluginManager().registerEvents(novaHub, this);
         getServer().getPluginManager().registerEvents(beltService, this);
 
         bind("novarig", new NovaRigCommand(
                 ledgerService, generatorService, islandService, items, notify, caps, withdrawService, chain));
-        bind("nova", new NovaMenuCommand(ledgerService, generatorService, islandService, notify));
+        bind("nova", new NovaMenuCommand(novaHub, notify));
         bind("is", new IslandCommand(islandService, notify));
         bind("spawn", (sender, command, label, args) -> {
             if (sender instanceof org.bukkit.entity.Player player) {
                 islandService.teleportHub(player);
+                com.novarig.ui.CosmicTheme.flashTitle(player, "NEXUS HUB", "orbital transfer complete");
             }
             return true;
         });
@@ -214,9 +218,8 @@ public final class NovaRigPlugin extends JavaPlugin {
         int regenSeconds = Math.max(30, configs.islands().oreRegen().intervalSeconds());
         getServer().getScheduler().runTaskTimer(this, oreRegen::tick, regenSeconds * 20L, regenSeconds * 20L);
 
-        getLogger().info("NovaRig Phase 4 online — chain mode=" + chain.mode()
-                + " season " + seasons.season().name()
-                + " (emit×" + seasons.season().emitMultiplier() + ")");
+        getLogger().info("NovaRig Phase 5 online — cosmic UI · chain=" + chain.mode()
+                + " · season " + seasons.season().name());
     }
 
     private void bind(String name, org.bukkit.command.CommandExecutor executor) {

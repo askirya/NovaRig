@@ -109,6 +109,16 @@ public final class PluginConfigs {
                 beltSec == null ? 12 : beltSec.getInt("wipe-hours", 12)
         );
 
+        ConfigurationSection stormSec = islandsYaml.getConfigurationSection("storm-belt");
+        StormBeltSettings storm = new StormBeltSettings(
+                stormSec == null ? "novarig_belt_storm" : stormSec.getString("world", "novarig_belt_storm"),
+                stormSec == null ? "Storm Veil" : stormSec.getString("display-name", "Storm Veil"),
+                stormSec == null ? 55 : stormSec.getInt("asteroid-count", 55),
+                stormSec == null ? 220 : stormSec.getInt("radius", 220),
+                stormSec == null ? 8 : stormSec.getInt("wipe-hours", 8),
+                bd(islandsYaml, "storm-belt.entry-fee-nova", "15")
+        );
+
         List<String> biomes = islandsYaml.getStringList("biomes");
         if (biomes.isEmpty()) {
             biomes = List.of("ICE", "VOLCANIC", "MAGMATIC", "SHADOW");
@@ -129,7 +139,8 @@ public final class PluginConfigs {
                 islandsYaml.getInt("generator-tick-seconds", 5),
                 islandsYaml.getBoolean("shield-default-on", true),
                 oreRegen,
-                belt
+                belt,
+                storm
         );
 
         AuctionSettings auction = new AuctionSettings(
@@ -216,7 +227,8 @@ public final class PluginConfigs {
             int generatorTickSeconds,
             boolean shieldDefaultOn,
             OreRegenSettings oreRegen,
-            BeltSettings belt
+            BeltSettings belt,
+            StormBeltSettings stormBelt
     ) {
     }
 
@@ -236,6 +248,16 @@ public final class PluginConfigs {
             int asteroidCount,
             int radius,
             int wipeHours
+    ) {
+    }
+
+    public record StormBeltSettings(
+            String world,
+            String displayName,
+            int asteroidCount,
+            int radius,
+            int wipeHours,
+            BigDecimal entryFeeNova
     ) {
     }
 

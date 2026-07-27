@@ -1,30 +1,28 @@
 package com.novarig.notify;
 
+import com.novarig.ui.CosmicTheme;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.entity.Player;
 
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SystemNotify {
-    private static final TextColor ACCENT = TextColor.color(0x4FC3F7);
     private static final long QUIET_COOLDOWN_MS = 8_000L;
 
     private final Map<String, Long> lastQuiet = new ConcurrentHashMap<>();
 
     public void info(Player player, String message) {
-        player.sendMessage(prefix().append(Component.text(message, ACCENT)));
+        player.sendMessage(CosmicTheme.prefix().append(CosmicTheme.accent(message)));
+        CosmicTheme.chime(player);
     }
 
     public void warn(Player player, String message) {
-        player.sendMessage(prefix().append(Component.text(message, NamedTextColor.GOLD)));
+        player.sendMessage(CosmicTheme.prefix().append(CosmicTheme.warn(message)));
     }
 
     public void error(Player player, String message) {
-        player.sendMessage(prefix().append(Component.text(message, NamedTextColor.RED)));
+        player.sendMessage(CosmicTheme.prefix().append(CosmicTheme.err(message)));
     }
 
     public void quiet(Player player, String message) {
@@ -35,17 +33,19 @@ public final class SystemNotify {
             return;
         }
         lastQuiet.put(key, now);
-        player.sendMessage(prefix().append(Component.text(message, NamedTextColor.DARK_AQUA)));
+        player.sendMessage(CosmicTheme.prefix().append(Component.text(message, CosmicTheme.AURORA)));
     }
 
     public void extracted(Player player, double amount, String source) {
-        player.sendMessage(prefix().append(Component.text(
-                "NOVA EXTRACTED • +" + String.format(java.util.Locale.US, "%.2f", amount) + " • " + source,
-                ACCENT
-        )));
+        String text = String.format(java.util.Locale.US, "EXTRACT +%.2f  ·  %s", amount, source);
+        player.sendMessage(CosmicTheme.prefix().append(Component.text(text, CosmicTheme.OK)));
+        CosmicTheme.action(player, text);
+        CosmicTheme.success(player);
     }
 
-    private static Component prefix() {
-        return Component.text("NOVA SYS • ", ACCENT);
+    public void panel(Player player, String title) {
+        player.sendMessage(Component.empty());
+        player.sendMessage(CosmicTheme.header(title));
+        player.sendMessage(CosmicTheme.divider());
     }
 }

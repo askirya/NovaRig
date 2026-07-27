@@ -31,3 +31,12 @@ belt:
   radius: 180
   # Soft wipe cycle: regenerate field asteroids periodically
   wipe-hours: 12
+
+# Phase 5 high-risk belt — hard PvP, entry fee, richer loot
+storm-belt:
+  world: novarig_belt_storm
+  display-name: "Storm Veil"
+  asteroid-count: 55
+  radius: 220
+  wipe-hours: 8
+  entry-fee-nova: "15"

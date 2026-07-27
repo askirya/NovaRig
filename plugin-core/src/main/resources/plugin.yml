@@ -3,7 +3,7 @@ version: ${version}
 main: com.novarig.NovaRigPlugin
 api-version: "1.21"
 authors: [NovaRig]
-description: Asteroid SkyBlock economy — Phase 4 (manual withdraw)
+description: Asteroid SkyBlock economy — Phase 5 cosmic UI
 website: https://github.com/askirya/NovaRig
 
 commands:
@@ -13,8 +13,8 @@ commands:
     aliases: [nr]
     permission: novarig.command
   nova:
-    description: Generators and wallet menu
-    usage: /nova <gens|wallet|power>
+    description: Holographic Nova hub
+    usage: /nova [hub|gens|wallet|power]
     aliases: [nrig]
     permission: novarig.command
   is:
@@ -44,8 +44,8 @@ commands:
     usage: /store [info|buy]
     permission: novarig.command
   belt:
-    description: Enter Debris Field belt
-    usage: /belt [enter|leave]
+    description: Debris Field or Storm Veil belts
+    usage: /belt [enter|storm|leave]
     aliases: [debris]
     permission: novarig.command
   corp:

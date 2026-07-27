@@ -36,11 +36,15 @@ public final class BeltCommand implements CommandExecutor, TabCompleter {
             belt.enter(player);
             return true;
         }
+        if (args[0].equalsIgnoreCase("storm") || args[0].equalsIgnoreCase("risk") || args[0].equalsIgnoreCase("veil")) {
+            belt.enterStorm(player);
+            return true;
+        }
         if (args[0].equalsIgnoreCase("leave") || args[0].equalsIgnoreCase("exit")) {
             belt.leave(player);
             return true;
         }
-        notify.info(player, "Usage: /belt [enter|leave]");
+        notify.info(player, "Usage: /belt enter | storm | leave");
         return true;
     }
 
@@ -52,7 +56,7 @@ public final class BeltCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args
     ) {
         if (args.length == 1) {
-            return List.of("enter", "leave").stream()
+            return List.of("enter", "storm", "leave").stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }
