@@ -1,0 +1,80 @@
+name: NovaRig
+version: ${version}
+main: com.novarig.NovaRigPlugin
+api-version: "1.21"
+authors: [NovaRig]
+description: Asteroid SkyBlock economy — Phase 4 (manual withdraw)
+website: https://github.com/askirya/NovaRig
+
+commands:
+  novarig:
+    description: NovaRig system commands
+    usage: /novarig <ping|bal|give|addbal|inspect|emit|withdraw|help>
+    aliases: [nr]
+    permission: novarig.command
+  nova:
+    description: Generators and wallet menu
+    usage: /nova <gens|wallet|power>
+    aliases: [nrig]
+    permission: novarig.command
+  is:
+    description: Asteroid island commands
+    usage: /is <home|info|expand|rename|biome>
+    aliases: [island, asteroid]
+    permission: novarig.command
+  spawn:
+    description: Teleport to Nexus Hub
+    usage: /spawn
+    permission: novarig.command
+  shield:
+    description: Asteroid shield on|off|status (raids require OFF)
+    usage: /shield [status|on|off]
+    permission: novarig.command
+  auction:
+    description: Player auction terminal + buy orders
+    usage: /auction <list|sell|buy|buyorder|fulfill>
+    aliases: [ah]
+    permission: novarig.command
+  npc:
+    description: Newbie resource exchanger
+    usage: /npc <info|sell>
+    permission: novarig.command
+  store:
+    description: Astral Credits store / Pass
+    usage: /store [info|buy]
+    permission: novarig.command
+  belt:
+    description: Enter Debris Field belt
+    usage: /belt [enter|leave]
+    aliases: [debris]
+    permission: novarig.command
+  corp:
+    description: Corporation create/invite/warehouse/bank/hub/dyson
+    usage: /corp <info|create|invite|join|leave|deposit|withdraw|hub|dyson>
+    aliases: [corporation]
+    permission: novarig.command
+  raid:
+    description: Opt-in island raids
+    usage: /raid <list|start>
+    permission: novarig.raid
+  withdraw:
+    description: Request manual NOVA withdrawal
+    usage: /withdraw <amount|status|cancel|deposit>
+    aliases: [cashout]
+    permission: novarig.command
+
+permissions:
+  novarig.command:
+    description: Use NovaRig player commands
+    default: true
+  novarig.admin:
+    description: Admin economy and item tools
+    default: op
+  novarig.raid:
+    description: Participate in opt-in raids (shield OFF targets)
+    default: true
+  novarig.admin.*:
+    description: All admin nodes
+    default: op
+    children:
+      novarig.admin: true

@@ -1,0 +1,22 @@
+# Manual chain ops — no hot wallet / Polygon in this mode.
+# Admins settle withdraw requests off-server, then /novarig withdraw approve <id>
+
+mode: manual
+
+withdraw:
+  enabled: true
+  fee-rate: 0.05
+  pass-fee-rate: 0.03
+  min-amount: "10"
+  cooldown-hours: 24
+  daily-player-cap: "500"
+  daily-server-cap: "5000"
+
+deposit:
+  enabled: true
+  # Players pay off-server; admin credits with /novarig addbal NOVA
+  instructions: "Deposit is manual: pay the server wallet off-site, then staff credits NOVA via /novarig addbal."
+
+reserve:
+  # Fee sink target (auction fee burn already shrinks supply; withdraw fee credited here for ops visibility)
+  track-withdraw-fees: true

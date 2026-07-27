@@ -1,0 +1,17 @@
+.gradle/
+build/
+**/build/
+out/
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.log
+.run/
+server/paper/
+server/plugins/*.jar
+!server/plugins/.gitkeep
+.env
+*.db
+.DS_Store

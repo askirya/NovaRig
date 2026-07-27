@@ -1,0 +1,19 @@
+# NovaRig configuration
+# Prefer environment-backed secrets in production; do not commit real passwords.
+
+database:
+  # Set true only for local smoke without Postgres (balances reset on restart).
+  memory-mode: false
+  jdbc-url: jdbc:postgresql://127.0.0.1:5432/novarig
+  username: novarig
+  password: novarig
+  pool-size: 5
+
+# Optional: force-send industrial resource pack on join.
+# Build zip:  (cd resource-pack && zip -r ../server/resource-pack/NovaRig.zip .)
+# Host the zip (HTTPS), paste URL + sha1 below. Leave url empty to skip.
+resource-pack:
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "NovaRig industrial textures — accept for machine / item icons."
