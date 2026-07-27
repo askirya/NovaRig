@@ -86,9 +86,21 @@ Newbie NPC: фиксированный курс, **суточный лимит**
 
 ## On-chain (Phase 4+)
 
+**Сейчас (manual):**
+
+```
+withdraw: /withdraw <amount> → debit ledger → PENDING → staff pays off-server → /novarig withdraw approve
+deposit:  off-site payment → staff /novarig addbal <player> NOVA <amount>
+monitor:  /novarig emit
+```
+
+Конфиг: `chain.yml` (`mode: manual`). См. ADR `docs/adr/0001-manual-withdraw.md`.
+
+**Позже (automated, после hard gates):**
+
 ```
 deposit:  wallet → server address → confirmations → credit liquid NOVA ledger
-withdraw: /withdraw → GUI → fee calc → cooldown check → queue → hot wallet tx → status
+withdraw: /withdraw → queue → hot wallet tx → status
 ```
 
 Требования до включения:

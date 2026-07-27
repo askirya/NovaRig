@@ -3,13 +3,13 @@ version: ${version}
 main: com.novarig.NovaRigPlugin
 api-version: "1.21"
 authors: [NovaRig]
-description: Asteroid SkyBlock economy — Phase 3
+description: Asteroid SkyBlock economy — Phase 4 (manual withdraw)
 website: https://github.com/askirya/NovaRig
 
 commands:
   novarig:
     description: NovaRig system commands
-    usage: /novarig <ping|bal|give|addbal|inspect|help>
+    usage: /novarig <ping|bal|give|addbal|inspect|emit|withdraw|help>
     aliases: [nr]
     permission: novarig.command
   nova:
@@ -49,14 +49,19 @@ commands:
     aliases: [debris]
     permission: novarig.command
   corp:
-    description: Corporation create/invite/warehouse/bank
-    usage: /corp <info|create|invite|join|leave|deposit|withdraw>
+    description: Corporation create/invite/warehouse/bank/hub/dyson
+    usage: /corp <info|create|invite|join|leave|deposit|withdraw|hub|dyson>
     aliases: [corporation]
     permission: novarig.command
   raid:
     description: Opt-in island raids
     usage: /raid <list|start>
     permission: novarig.raid
+  withdraw:
+    description: Request manual NOVA withdrawal
+    usage: /withdraw <amount|status|cancel|deposit>
+    aliases: [cashout]
+    permission: novarig.command
 
 permissions:
   novarig.command:

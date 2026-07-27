@@ -7,37 +7,45 @@ import com.novarig.economy.LedgerReason;
 import com.novarig.economy.LedgerService;
 import com.novarig.notify.SystemNotify;
 import com.novarig.resource.CustomItems;
+import com.novarig.world.WorldService;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class CorpService {
+    private static final BigDecimal DYSON_STEP = new BigDecimal("100.00000000");
+    private static final int DYSON_GOAL = 100;
+
     private final CorpRepository corps;
     private final LedgerService ledger;
     private final SeasonConfigs.CorpSettings settings;
     private final CustomItems items;
     private final SystemNotify notify;
+    private final WorldService worlds;
     private final Map<UUID, Long> invites = new ConcurrentHashMap<>();
+    private final Map<Long, Integer> dysonProgress = new ConcurrentHashMap<>();
 
     public CorpService(
             CorpRepository corps,
             LedgerService ledger,
             SeasonConfigs.CorpSettings settings,
             CustomItems items,
-            SystemNotify notify
+            SystemNotify notify,
+            WorldService worlds
     ) {
         this.corps = corps;
         this.ledger = ledger;
         this.settings = settings;
         this.items = items;
         this.notify = notify;
+        this.worlds = worlds;
     }
 
     public Optional<Corporation> of(UUID playerId) {
@@ -222,7 +230,41 @@ public final class CorpService {
         } else {
             wh.forEach((k, v) -> player.sendMessage("  " + v + "× " + k));
         }
-        player.sendMessage("  Perks: shared warehouse + bank (no emit boost)");
+        player.sendMessage("  Perks: shared warehouse + bank + hub (no emit boost)");
+    }
+
+    public boolean teleportHub(Player player) {
+        Optional<Corporation> opt = corps.findByPlayer(player.getUniqueId());
+        if (opt.isEmpty()) {
+            notify.warn(player, "Not in a corp");
+            return false;
+        }
+        Location hub = worlds.hubSpawn().clone().add(12, 0, 12);
+        player.teleport(hub);
+        notify.info(player, "Corp orbital desk [" + opt.get().tag() + "] — warehouse via /corp");
+        return true;
+    }
+
+    /** Seasonal mega-project sink: contribute bNOVA toward Dyson Sphere progress (no emit perk). */
+    public boolean contributeDyson(Player player) {
+        Optional<Corporation> opt = corps.findByPlayer(player.getUniqueId());
+        if (opt.isEmpty()) {
+            notify.warn(player, "Not in a corp");
+            return false;
+        }
+        try {
+            ledger.debit(player.getUniqueId(), Currency.BNOVA, DYSON_STEP, LedgerReason.OTHER, "dyson", "contribute");
+        } catch (InsufficientFundsException e) {
+            notify.warn(player, "Need " + DYSON_STEP.toPlainString() + " bNOVA per contribution");
+            return false;
+        }
+        int next = dysonProgress.merge(opt.get().id(), 1, Integer::sum);
+        notify.info(player, "Dyson Sphere [" + opt.get().tag() + "] " + next + "/" + DYSON_GOAL
+                + " • seasonal construct (no liquid emit boost)");
+        if (next >= DYSON_GOAL) {
+            broadcast(opt.get().id(), "Dyson Sphere milestone reached — cosmetics / season brag unlocked (no emit %)");
+        }
+        return true;
     }
 
     private void broadcast(long corpId, String message) {
@@ -242,6 +284,7 @@ public final class CorpService {
             case "parts_basic" -> items.partsBasic(amount);
             case "deuterium_cell" -> items.deuteriumCell(amount);
             case "photon_shard" -> items.photonShard(amount);
+            case "coolant_cell" -> items.coolantCell(amount);
             default -> null;
         };
     }

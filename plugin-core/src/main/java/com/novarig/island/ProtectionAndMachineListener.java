@@ -25,6 +25,7 @@ public final class ProtectionAndMachineListener implements Listener {
     private final IslandService islands;
     private final GeneratorService generators;
     private final ChunkLoaderService chunkLoaders;
+    private final AutoDrillService autoDrills;
     private final CustomItems items;
     private final SystemNotify notify;
     private final TutorialService tutorial;
@@ -35,6 +36,7 @@ public final class ProtectionAndMachineListener implements Listener {
             IslandService islands,
             GeneratorService generators,
             ChunkLoaderService chunkLoaders,
+            AutoDrillService autoDrills,
             CustomItems items,
             SystemNotify notify,
             TutorialService tutorial,
@@ -44,6 +46,7 @@ public final class ProtectionAndMachineListener implements Listener {
         this.islands = islands;
         this.generators = generators;
         this.chunkLoaders = chunkLoaders;
+        this.autoDrills = autoDrills;
         this.items = items;
         this.notify = notify;
         this.tutorial = tutorial;
@@ -72,9 +75,11 @@ public final class ProtectionAndMachineListener implements Listener {
             case ItemKeys.SOLAR_MK1_PLUS -> generators.placeGenerator(player, block, ItemKeys.SOLAR_MK1_PLUS);
             case ItemKeys.QUANTUM_COLLECTOR -> generators.placeGenerator(player, block, ItemKeys.QUANTUM_COLLECTOR);
             case ItemKeys.FUSION_REACTOR -> generators.placeGenerator(player, block, ItemKeys.FUSION_REACTOR);
+            case ItemKeys.GRAVITY_WELL -> generators.placeGenerator(player, block, ItemKeys.GRAVITY_WELL);
             case ItemKeys.ENERGY_CORE -> generators.placeEnergyCore(player, block);
             case ItemKeys.RTG -> generators.placeRtg(player, block);
             case ItemKeys.CHUNK_LOADER -> chunkLoaders.place(player, block);
+            case ItemKeys.AUTO_DRILL -> autoDrills.place(player, block);
             default -> false;
         };
         if (ok && player.getGameMode() != GameMode.CREATIVE) {
@@ -97,6 +102,7 @@ public final class ProtectionAndMachineListener implements Listener {
                 || block.getType() == Material.GOLD_BLOCK
                 || block.getType() == Material.DIAMOND_BLOCK
                 || block.getType() == Material.EMERALD_BLOCK
+                || block.getType() == Material.OBSIDIAN
                 || block.getType() == Material.REDSTONE_LAMP) {
             generators.breakMachine(player, block, true);
         }
@@ -106,6 +112,12 @@ public final class ProtectionAndMachineListener implements Listener {
             if (wasLoader && player.getGameMode() != GameMode.CREATIVE) {
                 event.setDropItems(false);
                 block.getWorld().dropItemNaturally(block.getLocation(), items.chunkLoader(1));
+            }
+        }
+        if (autoDrills.at(block).isPresent() || block.getType() == Material.DISPENSER) {
+            if (autoDrills.at(block).isPresent()) {
+                event.setDropItems(false);
+                autoDrills.breakAt(player, block);
             }
         }
 

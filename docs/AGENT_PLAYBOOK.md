@@ -52,11 +52,11 @@
 
 ## Следующий конкретный шаг
 
-**Phase 3 готов.** Дальше — **Phase 4 on-chain** только после hard gates в `docs/ROADMAP.md`:
+**Phase 4 manual готов.** Автоматический Polygon — только после оставшихся hard gates:
 
 1. Стабильный ledger ≥ 1 сезона  
-2. Публичные капы эмиссии  
-3. Security review hot wallet  
-4. Юр. greenlight  
+2. Security review hot wallet  
+3. Юр. greenlight  
 
-Не включать Polygon до закрытия gates.
+Текущий ops: `/withdraw` → staff платит off-server → `/novarig withdraw approve <id>`.  
+См. `docs/adr/0001-manual-withdraw.md`.

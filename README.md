@@ -5,8 +5,8 @@
 
 ## Статус
 
-**Phase 3 — social / seasons** в коде.  
-Корпорации, opt-in рейды, auction escrow, Astral Pass (без emit%), сезон `seasons.yml`, метеоры.
+**Phase 4 — manual withdraw** в коде (+ endgame pieces).  
+`/withdraw` очередь, approve/reject стаффом, `/novarig emit`, Gravity Well, Auto-Drill, corp hub/Dyson, belt wipe.
 
 ## Документация
 
@@ -43,9 +43,9 @@ docker compose up -d postgres
 # 5) Старт сервера → /novarig ping , /is home , /nova
 ```
 
-Полезные команды: `/corp`, `/raid`, `/store buy`, `/auction buyorder`, `/shield off`, `/belt`.
+Полезные команды: `/withdraw`, `/novarig emit`, `/novarig withdraw list`, `/corp hub`, `/belt`.
 
-При обновлении удалите старые `plugins/NovaRig/{economy,generators,islands,seasons}.yml`, чтобы подтянуть defaults.
+При обновлении удалите старые `plugins/NovaRig/{economy,generators,islands,seasons,chain}.yml`, чтобы подтянуть defaults.
 
 Без Postgres (только smoke, данные в RAM):
 

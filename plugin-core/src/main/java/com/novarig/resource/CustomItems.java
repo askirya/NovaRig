@@ -69,6 +69,18 @@ public final class CustomItems {
         return tagged(Material.PRISMARINE_SHARD, amount, ItemKeys.PHOTON_SHARD, "Photon Shard", "Seasonal Galactic Era resource");
     }
 
+    public ItemStack coolantCell(int amount) {
+        return tagged(Material.BLUE_ICE, amount, ItemKeys.COOLANT_CELL, "Coolant Cell", "Gravity Well fuel");
+    }
+
+    public ItemStack gravityWell(int amount) {
+        return tagged(Material.OBSIDIAN, amount, ItemKeys.GRAVITY_WELL, "Gravity Well", "Endgame $NOVA emitter");
+    }
+
+    public ItemStack autoDrill(int amount) {
+        return tagged(Material.DISPENSER, amount, ItemKeys.AUTO_DRILL, "Auto-Drill", "Slowly mines Lunar Regolith on your island");
+    }
+
     public ItemStack rtg(int amount) {
         return tagged(Material.REDSTONE_LAMP, amount, ItemKeys.RTG, "RTG Reactor", "Dense offline power");
     }

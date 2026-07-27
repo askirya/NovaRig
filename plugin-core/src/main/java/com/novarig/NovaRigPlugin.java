@@ -11,9 +11,12 @@ import com.novarig.auction.NpcCommand;
 import com.novarig.auction.NpcExchangeService;
 import com.novarig.auction.PostgresAuctionRepository;
 import com.novarig.belt.BeltService;
+import com.novarig.bootstrap.ChainConfigs;
 import com.novarig.bootstrap.NovaRigConfig;
 import com.novarig.bootstrap.PluginConfigs;
 import com.novarig.bootstrap.SeasonConfigs;
+import com.novarig.chain.WithdrawCommand;
+import com.novarig.chain.WithdrawService;
 import com.novarig.corp.CorpCommand;
 import com.novarig.corp.CorpRepository;
 import com.novarig.corp.CorpService;
@@ -31,6 +34,7 @@ import com.novarig.generator.GeneratorRepository;
 import com.novarig.generator.GeneratorService;
 import com.novarig.generator.InMemoryGeneratorRepository;
 import com.novarig.generator.PostgresGeneratorRepository;
+import com.novarig.island.AutoDrillService;
 import com.novarig.island.GeneratorGui;
 import com.novarig.island.InMemoryIslandRepository;
 import com.novarig.island.IslandCommand;
@@ -73,6 +77,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         NovaRigConfig dbConfig = NovaRigConfig.from(getConfig());
         PluginConfigs configs = PluginConfigs.load(this);
         SeasonConfigs seasons = SeasonConfigs.load(this);
+        ChainConfigs chain = ChainConfigs.load(this);
 
         WalletRepository walletRepository;
         IslandRepository islandRepository;
@@ -83,7 +88,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         DataSource dataSource = null;
 
         if (dbConfig.memoryMode()) {
-            getLogger().warning("database.memory-mode=true — non-persistent Phase 3 data");
+            getLogger().warning("database.memory-mode=true — non-persistent Phase 4 data");
             walletRepository = new InMemoryWalletRepository();
             islandRepository = new InMemoryIslandRepository();
             generatorRepository = new InMemoryGeneratorRepository();
@@ -137,6 +142,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         islandService = new IslandService(this, islandRepository, configs, ledgerService, worlds, items, notify);
         ChunkLoaderService chunkLoaders = new ChunkLoaderService(this, notify, dataSource);
         chunkLoaders.loadAllTickets();
+        AutoDrillService autoDrills = new AutoDrillService(this, items, notify, dataSource);
 
         BeltService beltService = new BeltService(this, configs, worlds, items, notify);
         beltService.bootstrap();
@@ -149,10 +155,13 @@ public final class NovaRigPlugin extends JavaPlugin {
                 configs.npc().regolithPriceNova(), configs.npc().dailyLimit()
         );
         CorpService corpService = new CorpService(
-                corpRepository, ledgerService, seasons.corporations(), items, notify
+                corpRepository, ledgerService, seasons.corporations(), items, notify, worlds
         );
         RaidService raidService = new RaidService(
                 this, islandService, generatorService, ledgerService, seasons.raids(), notify
+        );
+        WithdrawService withdrawService = new WithdrawService(
+                ledgerService, passService, chain, notify, dataSource
         );
         MeteorShowerEvent meteor = new MeteorShowerEvent(
                 this, islandService, items, notify, seasons.meteor(), seasons.season()
@@ -167,12 +176,14 @@ public final class NovaRigPlugin extends JavaPlugin {
                 new PlayerJoinListener(walletRepository, islandService, hudService, tutorial), this);
         getServer().getPluginManager().registerEvents(
                 new ProtectionAndMachineListener(
-                        islandService, generatorService, chunkLoaders, items, notify, tutorial, generatorGui, raidService),
+                        islandService, generatorService, chunkLoaders, autoDrills, items, notify, tutorial,
+                        generatorGui, raidService),
                 this);
         getServer().getPluginManager().registerEvents(generatorGui, this);
         getServer().getPluginManager().registerEvents(beltService, this);
 
-        bind("novarig", new NovaRigCommand(ledgerService, generatorService, islandService, items, notify));
+        bind("novarig", new NovaRigCommand(
+                ledgerService, generatorService, islandService, items, notify, caps, withdrawService, chain));
         bind("nova", new NovaMenuCommand(ledgerService, generatorService, islandService, notify));
         bind("is", new IslandCommand(islandService, notify));
         bind("spawn", (sender, command, label, args) -> {
@@ -188,11 +199,13 @@ public final class NovaRigPlugin extends JavaPlugin {
         bind("belt", new com.novarig.belt.BeltCommand(beltService, notify));
         bind("corp", new CorpCommand(corpService, notify));
         bind("raid", new RaidCommand(raidService, notify));
+        bind("withdraw", new WithdrawCommand(withdrawService, notify));
 
         int tickSeconds = Math.max(1, configs.islands().generatorTickSeconds());
         getServer().getScheduler().runTaskTimer(this, () -> {
             generatorService.tickAll();
             generatorService.autoCollectAll(passService::autoscollect);
+            autoDrills.tick();
             getServer().getOnlinePlayers().forEach(hudService::refresh);
         }, tickSeconds * 20L, tickSeconds * 20L);
 
@@ -201,7 +214,8 @@ public final class NovaRigPlugin extends JavaPlugin {
         int regenSeconds = Math.max(30, configs.islands().oreRegen().intervalSeconds());
         getServer().getScheduler().runTaskTimer(this, oreRegen::tick, regenSeconds * 20L, regenSeconds * 20L);
 
-        getLogger().info("NovaRig Phase 3 online — season " + seasons.season().name()
+        getLogger().info("NovaRig Phase 4 online — chain mode=" + chain.mode()
+                + " season " + seasons.season().name()
                 + " (emit×" + seasons.season().emitMultiplier() + ")");
     }
 

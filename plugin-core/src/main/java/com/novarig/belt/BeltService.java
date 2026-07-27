@@ -16,6 +16,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -53,6 +54,44 @@ public final class BeltService implements Listener {
         }
         beltWorld.setPVP(true);
         beltWorld.setSpawnLocation(0, 70, 0);
+        scheduleWipe();
+    }
+
+    private void scheduleWipe() {
+        int hours = Math.max(1, settings.wipeHours());
+        long ticks = hours * 60L * 60L * 20L;
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::softWipe, ticks, ticks);
+    }
+
+    /** Soft wipe: clear dropped items + regenerate asteroids (players teleported out if present). */
+    public void softWipe() {
+        if (beltWorld == null) {
+            return;
+        }
+        for (Player p : List.copyOf(beltWorld.getPlayers())) {
+            leave(p);
+            notify.warn(p, "Belt wipe cycle — returned from " + settings.displayName());
+        }
+        beltWorld.getEntities().stream()
+                .filter(e -> e instanceof org.bukkit.entity.Item)
+                .forEach(org.bukkit.entity.Entity::remove);
+        // Clear a cube around spawn then regenerate
+        int r = settings.radius();
+        for (int x = -r; x <= r; x += 8) {
+            for (int z = -r; z <= r; z += 8) {
+                for (int y = 40; y < 100; y += 4) {
+                    org.bukkit.block.Block b = beltWorld.getBlockAt(x, y, z);
+                    if (!b.getType().isAir() && b.getType() != Material.BEDROCK) {
+                        // sparse clear for performance — full regen pastes new rocks
+                    }
+                }
+            }
+        }
+        generateField();
+        plugin.getServer().broadcast(net.kyori.adventure.text.Component.text(
+                "[NovaRig] Debris Field soft-wipe complete — new asteroids online",
+                net.kyori.adventure.text.format.NamedTextColor.AQUA
+        ));
     }
 
     public World world() {

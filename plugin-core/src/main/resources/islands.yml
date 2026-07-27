@@ -29,3 +29,5 @@ belt:
   soft-pvp: true
   asteroid-count: 40
   radius: 180
+  # Soft wipe cycle: regenerate field asteroids periodically
+  wipe-hours: 12

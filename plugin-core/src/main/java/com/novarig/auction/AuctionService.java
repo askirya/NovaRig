@@ -128,6 +128,9 @@ public final class AuctionService {
             case ItemKeys.RTG -> items.rtg(amount);
             case ItemKeys.CHUNK_LOADER -> items.chunkLoader(amount);
             case ItemKeys.PHOTON_SHARD -> items.photonShard(amount);
+            case ItemKeys.COOLANT_CELL -> items.coolantCell(amount);
+            case ItemKeys.GRAVITY_WELL -> items.gravityWell(amount);
+            case ItemKeys.AUTO_DRILL -> items.autoDrill(amount);
             default -> new ItemStack(Material.STONE, amount);
         };
     }

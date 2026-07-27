@@ -122,6 +122,7 @@ public final class EscrowService {
             case "parts_basic" -> items.partsBasic(amount);
             case "deuterium_cell" -> items.deuteriumCell(amount);
             case "photon_shard" -> items.photonShard(amount);
+            case "coolant_cell" -> items.coolantCell(amount);
             default -> null;
         };
     }

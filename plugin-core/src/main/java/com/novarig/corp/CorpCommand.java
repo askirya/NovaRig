@@ -87,8 +87,16 @@ public final class CorpCommand implements CommandExecutor, TabCompleter {
                 }
                 yield true;
             }
+            case "hub" -> {
+                corps.teleportHub(player);
+                yield true;
+            }
+            case "dyson" -> {
+                corps.contributeDyson(player);
+                yield true;
+            }
             default -> {
-                notify.info(player, "Usage: /corp info|create|invite|join|leave|deposit|withdraw");
+                notify.info(player, "Usage: /corp info|create|invite|join|leave|deposit|withdraw|hub|dyson");
                 yield true;
             }
         };
@@ -102,7 +110,7 @@ public final class CorpCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args
     ) {
         if (args.length == 1) {
-            return List.of("info", "create", "invite", "join", "leave", "deposit", "withdraw").stream()
+            return List.of("info", "create", "invite", "join", "leave", "deposit", "withdraw", "hub", "dyson").stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }

@@ -111,39 +111,44 @@
 
 ## Phase 4 — On-chain (optional product)
 
-**Цель:** депозит/вывод `$NOVA` на Polygon **после** зрелой экономики.
+**Статус:** **manual mode** в коде (см. `docs/checklists/phase-4.md`, ADR 0001). Автоматический Polygon — после hard gates.
 
-### Preconditions (hard gate)
+**Цель:** депозит/вывод `$NOVA` — сейчас очередь заявок + ручная выплата стаффом; позже hot wallet.
+
+### Preconditions (hard gate) — для *automated* mode
 - [ ] Стабильный ledger ≥ 1 полного сезона/месяца внутренней экономики
-- [ ] Публичные капы и мониторинг эмиссии
+- [x] Публичные капы и мониторинг эмиссии (`/novarig emit`)
 - [ ] Security review hot wallet ops
 - [ ] Юр. greenlight на маркетинг
-- [ ] Резерв и runbook
+- [x] Резерв и runbook (manual ops + `economy_reserve`)
 
 ### Deliverables
-- ERC-20 `$NOVA` (или bridged accounting)
-- Deposit watcher
-- Withdraw queue + fees + cooldown + GUI
-- Dashboard: emit / withdraw / reserve
-- Опционально LP ops (не как «стабилизатор курса», а как treasury tool)
+- [x] Withdraw queue + fees + cooldown + caps (`/withdraw`, admin approve/reject)
+- [x] Deposit path (manual credit via `/novarig addbal`)
+- [x] In-game emit / reserve monitor
+- [ ] ERC-20 `$NOVA` + deposit watcher (deferred)
+- [ ] Automated hot wallet tx (deferred)
 
-### DoD
-- Double-withdraw невозможен
-- Компрометация hot wallet ограничена лимитом суточного вывода
-- Игра полностью играбельна, если chain down (withdraw paused)
+### DoD (manual)
+- [x] Double-approve blocked by status machine (PENDING → APPROVED|REJECTED)
+- [x] Игра полностью играбельна без цепи
+- [ ] Automated DoD — после gates
 
 ---
 
 ## Phase 5 — Endgame fantasy
 
+**Статус:** частично в коде (gravity well, auto-drill, belt wipe, corp Dyson sink). Resource pack / hologram UX — позже.
+
 Только если Phase 3–4 живы:
 
-- `gravity_well`
-- Автобур на острове
-- High-risk belts + wipe cycle
-- Мега-проект корпорации (Сфера Дайсона) как **сезонный** конструкт
-- Resource pack / кастомные модели генераторов
-- Полный голографический UX
+- [x] `gravity_well` + coolant
+- [x] Автобур на острове
+- [x] Soft wipe cycle пояса
+- [x] Мега-проект корпорации (Dyson) как сезонный bNOVA-sink
+- [ ] High-risk belt variant (отдельный мир)
+- [ ] Resource pack / кастомные модели генераторов
+- [ ] Полный голографический UX
 
 ---
 

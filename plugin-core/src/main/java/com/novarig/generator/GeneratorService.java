@@ -603,6 +603,7 @@ public final class GeneratorService {
             case ItemKeys.SOLAR_MK1_PLUS -> items.solarMk1Plus(1);
             case ItemKeys.QUANTUM_COLLECTOR -> items.quantumCollector(1);
             case ItemKeys.FUSION_REACTOR -> items.fusionReactor(1);
+            case ItemKeys.GRAVITY_WELL -> items.gravityWell(1);
             default -> null;
         };
     }

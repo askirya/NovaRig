@@ -47,14 +47,14 @@ types:
     max-fuel: 64
     default-priority: 6
 
-  fusion_reactor:
-    display-name: "Fusion Reactor"
-    base-per-minute: "1.20"
-    energy-required: 4.0
+  gravity_well:
+    display-name: "Gravity Well"
+    base-per-minute: "5.00"
+    energy-required: 8.0
     requires-sky: false
-    wear-per-minute: 0.0015
-    place-material: EMERALD_BLOCK
-    fuel-item: deuterium_cell
-    fuel-per-minute: 0.15
-    max-fuel: 32
-    default-priority: 9
+    wear-per-minute: 0.0020
+    place-material: OBSIDIAN
+    fuel-item: coolant_cell
+    fuel-per-minute: 0.10
+    max-fuel: 24
+    default-priority: 10

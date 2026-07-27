@@ -13,10 +13,53 @@ public final class EmitCapTracker {
     private final BigDecimal serverCapPerHour;
     private final Map<java.util.UUID, Window> players = new ConcurrentHashMap<>();
     private final AtomicReference<Window> server = new AtomicReference<>(Window.fresh());
+    private final AtomicReference<BigDecimal> lifetimeEmitted = new AtomicReference<>(BigDecimal.ZERO.setScale(8));
 
     public EmitCapTracker(BigDecimal playerCapPerHour, BigDecimal serverCapPerHour) {
         this.playerCapPerHour = playerCapPerHour;
         this.serverCapPerHour = serverCapPerHour;
+    }
+
+    public BigDecimal playerCapPerHour() {
+        return playerCapPerHour;
+    }
+
+    public BigDecimal serverCapPerHour() {
+        return serverCapPerHour;
+    }
+
+    public CapSnapshot snapshot(java.util.UUID playerId, long nowMillis) {
+        Window serverW = refresh(server.get(), nowMillis);
+        server.set(serverW);
+        BigDecimal serverEmitted = serverW.emitted;
+        BigDecimal serverRemaining = serverCapPerHour.subtract(serverEmitted).max(BigDecimal.ZERO);
+        BigDecimal playerEmitted = BigDecimal.ZERO.setScale(8);
+        BigDecimal playerRemaining = playerCapPerHour;
+        if (playerId != null) {
+            Window pw = players.computeIfAbsent(playerId, id -> Window.fresh());
+            Window cur = refresh(pw, nowMillis);
+            pw.windowStartMillis = cur.windowStartMillis;
+            pw.emitted = cur.emitted;
+            playerEmitted = cur.emitted;
+            playerRemaining = playerCapPerHour.subtract(cur.emitted).max(BigDecimal.ZERO);
+        }
+        return new CapSnapshot(
+                playerCapPerHour, serverCapPerHour,
+                playerEmitted, playerRemaining,
+                serverEmitted, serverRemaining,
+                lifetimeEmitted.get()
+        );
+    }
+
+    public record CapSnapshot(
+            BigDecimal playerCap,
+            BigDecimal serverCap,
+            BigDecimal playerEmittedThisHour,
+            BigDecimal playerRemaining,
+            BigDecimal serverEmittedThisHour,
+            BigDecimal serverRemaining,
+            BigDecimal lifetimeEmitted
+    ) {
     }
 
     /**
@@ -33,6 +76,7 @@ public final class EmitCapTracker {
         }
         consume(players.get(playerId), afterServer, nowMillis);
         consumeServer(afterServer, nowMillis);
+        lifetimeEmitted.updateAndGet(v -> v.add(afterServer).setScale(8, java.math.RoundingMode.HALF_UP));
         return afterServer.setScale(8, java.math.RoundingMode.HALF_UP);
     }
 

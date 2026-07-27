@@ -105,7 +105,8 @@ public final class PluginConfigs {
                 beltSec == null ? "Debris Field" : beltSec.getString("display-name", "Debris Field"),
                 beltSec == null || beltSec.getBoolean("soft-pvp", true),
                 beltSec == null ? 40 : beltSec.getInt("asteroid-count", 40),
-                beltSec == null ? 180 : beltSec.getInt("radius", 180)
+                beltSec == null ? 180 : beltSec.getInt("radius", 180),
+                beltSec == null ? 12 : beltSec.getInt("wipe-hours", 12)
         );
 
         List<String> biomes = islandsYaml.getStringList("biomes");
@@ -233,7 +234,8 @@ public final class PluginConfigs {
             String displayName,
             boolean softPvp,
             int asteroidCount,
-            int radius
+            int radius,
+            int wipeHours
     ) {
     }
 

@@ -94,5 +94,31 @@ public final class RecipeRegistrar {
         photon.setIngredient('G', Material.GLOWSTONE_DUST);
         photon.setIngredient('Q', Material.QUARTZ);
         Bukkit.addRecipe(photon);
+
+        NamespacedKey coolantKey = new NamespacedKey(plugin, "coolant_cell");
+        Bukkit.removeRecipe(coolantKey);
+        ShapedRecipe coolant = new ShapedRecipe(coolantKey, items.coolantCell(1));
+        coolant.shape(" I ", "IDI", " I ");
+        coolant.setIngredient('I', Material.ICE);
+        coolant.setIngredient('D', Material.DIAMOND);
+        Bukkit.addRecipe(coolant);
+
+        NamespacedKey gravityKey = new NamespacedKey(plugin, "gravity_well");
+        Bukkit.removeRecipe(gravityKey);
+        ShapedRecipe gravity = new ShapedRecipe(gravityKey, items.gravityWell(1));
+        gravity.shape("DOD", "OEO", "DOD");
+        gravity.setIngredient('D', Material.DIAMOND);
+        gravity.setIngredient('O', Material.OBSIDIAN);
+        gravity.setIngredient('E', Material.ENDER_EYE);
+        Bukkit.addRecipe(gravity);
+
+        NamespacedKey drillKey = new NamespacedKey(plugin, "auto_drill");
+        Bukkit.removeRecipe(drillKey);
+        ShapedRecipe drill = new ShapedRecipe(drillKey, items.autoDrill(1));
+        drill.shape("IRI", "RPR", "III");
+        drill.setIngredient('I', Material.IRON_INGOT);
+        drill.setIngredient('R', Material.REDSTONE);
+        drill.setIngredient('P', Material.IRON_PICKAXE);
+        Bukkit.addRecipe(drill);
     }
 }

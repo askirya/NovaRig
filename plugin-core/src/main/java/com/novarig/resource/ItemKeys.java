@@ -32,6 +32,9 @@ public final class ItemKeys {
     public static final String DEUTERIUM_CELL = "deuterium_cell";
     public static final String DARK_MATTER = "dark_matter";
     public static final String PHOTON_SHARD = "photon_shard";
+    public static final String COOLANT_CELL = "coolant_cell";
+    public static final String GRAVITY_WELL = "gravity_well";
+    public static final String AUTO_DRILL = "auto_drill";
     public static final String RTG = "rtg";
     public static final String CHUNK_LOADER = "chunk_loader";
 }
