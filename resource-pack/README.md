@@ -16,8 +16,9 @@
 
 ```bash
 cd resource-pack
-zip -r ../server/resource-pack/NovaRig.zip .
+zip -r ../server/resource-pack/NovaRig.zip pack.mcmeta pack.png assets README.md
 sha1sum ../server/resource-pack/NovaRig.zip
+# current: 18f109315d31ed1a278787f2e42c046a137ced0f
 ```
 
 ## Как подключить
