@@ -1,0 +1,10 @@
+# NovaRig Phase 0 configuration
+# Prefer environment-backed secrets in production; do not commit real passwords.
+
+database:
+  # Set true only for local smoke without Postgres (balances reset on restart).
+  memory-mode: false
+  jdbc-url: jdbc:postgresql://127.0.0.1:5432/novarig
+  username: novarig
+  password: novarig
+  pool-size: 5

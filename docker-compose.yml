@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: novarig-postgres
+    environment:
+      POSTGRES_DB: novarig
+      POSTGRES_USER: novarig
+      POSTGRES_PASSWORD: novarig
+    ports:
+      - "5432:5432"
+    volumes:
+      - novarig_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novarig -d novarig"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: novarig-redis
+    ports:
+      - "6379:6379"
+    profiles: ["full"]
+
+volumes:
+  novarig_pg:
