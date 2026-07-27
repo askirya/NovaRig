@@ -52,12 +52,11 @@
 
 ## Следующий конкретный шаг
 
-**Phase 1 ядро готово.** Дальше — **Phase 1.5** (`docs/ROADMAP.md`):
+**Phase 1.5 готов.** Дальше — **Phase 2** (`docs/ROADMAP.md`):
 
-1. Статичный Nexus Hub world template  
-2. Soft ore regen на островах  
-3. `quantum_collector` + расход quartz  
-4. Улучшенный `/nova` chest GUI / auction chest terminal  
-5. Tutorial progress persist in DB  
+1. Кабели или advanced energy priorities  
+2. `fusion_reactor` + isotope → deuterium  
+3. Low-risk public belt + portal from hub  
+4. Биомы при создании острова  
 
-Не включать Polygon / Pass emit% / кабели.
+Не включать Polygon / Pass emit%.

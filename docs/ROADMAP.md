@@ -49,6 +49,8 @@
 
 ## Phase 1.5 — Mid generators & QoL
 
+**Статус:** реализовано в коде (см. `docs/checklists/phase-1.5.md`).
+
 **Цель:** углубить петлю без крипты.
 
 ### Deliverables

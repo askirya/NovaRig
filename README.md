@@ -5,10 +5,8 @@
 
 ## Статус
 
-**Phase 1 MVP — в коде** (`plugin-core`).  
-Острова, Energy Core, Solar Mk.I, тик/помехи/капы, аукцион, NPC, HUD, `/nova`.
-
-Phase 0 foundation включён.
+**Phase 1.5 — mid-loop** в коде.  
+Quantum Collector (топливо), апгрейд Solar, rename/expand sinks, ore regen, Nexus Hub, Chunk Loader, `/novarig inspect`.
 
 ## Документация
 
@@ -45,7 +43,9 @@ docker compose up -d postgres
 # 5) Старт сервера → /novarig ping , /is home , /nova
 ```
 
-Полезные команды: `/auction`, `/npc`, `/store`, `/novarig give solar` (op).
+Полезные команды: `/auction`, `/npc`, `/store`, `/is rename`, `/novarig give quantum` (op).
+
+При обновлении с Phase 1 удалите старые `plugins/NovaRig/{economy,generators,islands}.yml`, чтобы подтянуть новые defaults (или смержите вручную).
 
 Без Postgres (только smoke, данные в RAM):
 
