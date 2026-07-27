@@ -1,0 +1,28 @@
+name: NovaRig
+version: ${version}
+main: com.novarig.NovaRigPlugin
+api-version: "1.21"
+authors: [NovaRig]
+description: Asteroid SkyBlock economy — Phase 0 foundation
+website: https://github.com/askirya/NovaRig
+
+commands:
+  novarig:
+    description: NovaRig system commands
+    usage: /novarig <ping|bal|help>
+    aliases: [nr, nova]
+    permission: novarig.command
+    permission-message: You do not have permission for NovaRig commands.
+
+permissions:
+  novarig.command:
+    description: Use /novarig
+    default: true
+  novarig.admin:
+    description: Admin economy tools
+    default: op
+  novarig.admin.*:
+    description: All admin nodes
+    default: op
+    children:
+      novarig.admin: true
