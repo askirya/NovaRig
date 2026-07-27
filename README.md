@@ -5,8 +5,8 @@
 
 ## Статус
 
-**Phase 4 — manual withdraw** в коде (+ endgame pieces).  
-`/withdraw` очередь, approve/reject стаффом, `/novarig emit`, Gravity Well, Auto-Drill, corp hub/Dyson, belt wipe.
+**Phase 5 — cosmic UI + Storm Veil.**  
+Фиолетовый holo-UX (`/nova` hub, gen terminal, HUD/BossBar), high-risk `/belt storm`, resource pack иконок.
 
 ## Документация
 

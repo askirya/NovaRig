@@ -138,7 +138,7 @@
 
 ## Phase 5 — Endgame fantasy
 
-**Статус:** частично в коде (gravity well, auto-drill, belt wipe, corp Dyson sink). Resource pack / hologram UX — позже.
+**Статус:** реализовано ядро + cosmic UI (см. `docs/checklists/phase-5.md`).
 
 Только если Phase 3–4 живы:
 
@@ -146,9 +146,9 @@
 - [x] Автобур на острове
 - [x] Soft wipe cycle пояса
 - [x] Мега-проект корпорации (Dyson) как сезонный bNOVA-sink
-- [ ] High-risk belt variant (отдельный мир)
-- [ ] Resource pack / кастомные модели генераторов
-- [ ] Полный голографический UX
+- [x] High-risk belt variant (**Storm Veil**)
+- [x] Resource pack item icons + **голографический UX** (hub GUI / gen terminal / HUD)
+- [ ] Кастомные 3D-модели стоячих машин в мире (отложено)
 
 ---
 

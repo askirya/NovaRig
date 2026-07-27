@@ -52,11 +52,9 @@
 
 ## Следующий конкретный шаг
 
-**Phase 4 manual готов.** Автоматический Polygon — только после оставшихся hard gates:
+**Phase 5 cosmic UI + Storm Veil готовы.** Полировка:
 
-1. Стабильный ledger ≥ 1 сезона  
-2. Security review hot wallet  
-3. Юр. greenlight  
+1. Кастомные block-модели машин в мире (ItemsAdder / blockbench)  
+2. Automated Polygon — только после hard gates Phase 4  
 
-Текущий ops: `/withdraw` → staff платит off-server → `/novarig withdraw approve <id>`.  
-См. `docs/adr/0001-manual-withdraw.md`.
+Ops вывода: `/withdraw` → staff → `/novarig withdraw approve <id>`.
