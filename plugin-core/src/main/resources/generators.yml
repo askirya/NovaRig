@@ -1,0 +1,16 @@
+# Generator + energy definitions
+
+energy:
+  core-output: 5.0
+  core-radius: 16.0
+  place-material: SEA_LANTERN
+
+types:
+  solar_mk1:
+    display-name: "Solar Panel Mk.I"
+    base-per-minute: "0.05"
+    energy-required: 1.0
+    requires-sky: true
+    # No fuel in MVP — wear only (regolith not consumed per tick)
+    wear-per-minute: 0.0008
+    place-material: GOLD_BLOCK

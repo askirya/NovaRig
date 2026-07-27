@@ -1,0 +1,113 @@
+package com.novarig.island;
+
+import com.novarig.generator.GeneratorService;
+import com.novarig.notify.SystemNotify;
+import com.novarig.resource.CustomItems;
+import com.novarig.resource.ItemKeys;
+import com.novarig.tutorial.TutorialService;
+import org.bukkit.GameMode;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+
+public final class ProtectionAndMachineListener implements Listener {
+    private final IslandService islands;
+    private final GeneratorService generators;
+    private final CustomItems items;
+    private final SystemNotify notify;
+    private final TutorialService tutorial;
+    private final GeneratorGui generatorGui;
+
+    public ProtectionAndMachineListener(
+            IslandService islands,
+            GeneratorService generators,
+            CustomItems items,
+            SystemNotify notify,
+            TutorialService tutorial,
+            GeneratorGui generatorGui
+    ) {
+        this.islands = islands;
+        this.generators = generators;
+        this.items = items;
+        this.notify = notify;
+        this.tutorial = tutorial;
+        this.generatorGui = generatorGui;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        if (!islands.canBuild(player, event.getBlock().getLocation())) {
+            event.setCancelled(true);
+            notify.warn(player, "Shield active — build denied");
+            return;
+        }
+
+        ItemStack stack = event.getItemInHand();
+        var id = items.idOf(stack);
+        if (id.isEmpty()) {
+            return;
+        }
+        event.setCancelled(true);
+        Block block = event.getBlockPlaced();
+        boolean ok = switch (id.get()) {
+            case ItemKeys.SOLAR_MK1 -> generators.placeGenerator(player, block, ItemKeys.SOLAR_MK1);
+            case ItemKeys.ENERGY_CORE -> generators.placeEnergyCore(player, block);
+            default -> false;
+        };
+        if (ok && player.getGameMode() != GameMode.CREATIVE) {
+            stack.setAmount(stack.getAmount() - 1);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        Block block = event.getBlock();
+        if (!islands.canBuild(player, block.getLocation())) {
+            event.setCancelled(true);
+            notify.warn(player, "Shield active — break denied");
+            return;
+        }
+
+        if (generators.at(block).isPresent()
+                || block.getType() == Material.SEA_LANTERN
+                || block.getType() == Material.GOLD_BLOCK) {
+            generators.breakMachine(player, block, true);
+        }
+
+        // Regolith drop from coarse dirt on island
+        if (block.getType() == Material.COARSE_DIRT && islands.findAt(block.getLocation()).isPresent()) {
+            event.setDropItems(false);
+            block.getWorld().dropItemNaturally(block.getLocation(), items.lunarRegolith(1));
+            tutorial.onMineRegolith(player);
+        }
+        if (block.getType() == Material.NETHER_QUARTZ_ORE && islands.findAt(block.getLocation()).isPresent()) {
+            event.setDropItems(false);
+            block.getWorld().dropItemNaturally(block.getLocation(), items.stellarQuartz(1));
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) {
+            return;
+        }
+        generators.at(event.getClickedBlock()).ifPresent(g -> {
+            event.setCancelled(true);
+            generatorGui.open(event.getPlayer(), g.id());
+        });
+    }
+}

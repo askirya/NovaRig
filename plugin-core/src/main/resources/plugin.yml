@@ -3,24 +3,57 @@ version: ${version}
 main: com.novarig.NovaRigPlugin
 api-version: "1.21"
 authors: [NovaRig]
-description: Asteroid SkyBlock economy — Phase 0 foundation
+description: Asteroid SkyBlock economy — Phase 1 MVP
 website: https://github.com/askirya/NovaRig
 
 commands:
   novarig:
     description: NovaRig system commands
-    usage: /novarig <ping|bal|help>
-    aliases: [nr, nova]
+    usage: /novarig <ping|bal|give|addbal|help>
+    aliases: [nr]
     permission: novarig.command
-    permission-message: You do not have permission for NovaRig commands.
+  nova:
+    description: Generators and wallet menu
+    usage: /nova <gens|wallet>
+    aliases: [nrig]
+    permission: novarig.command
+  is:
+    description: Asteroid island commands
+    usage: /is <home|info|expand>
+    aliases: [island, asteroid]
+    permission: novarig.command
+  spawn:
+    description: Teleport to Nexus Hub
+    usage: /spawn
+    permission: novarig.command
+  shield:
+    description: Show asteroid shield status
+    usage: /shield
+    permission: novarig.command
+  auction:
+    description: Player auction terminal
+    usage: /auction <list|sell|buy>
+    aliases: [ah]
+    permission: novarig.command
+  npc:
+    description: Newbie resource exchanger
+    usage: /npc <info|sell>
+    permission: novarig.command
+  store:
+    description: Astral Credits store stub
+    usage: /store
+    permission: novarig.command
 
 permissions:
   novarig.command:
-    description: Use /novarig
+    description: Use NovaRig player commands
     default: true
   novarig.admin:
-    description: Admin economy tools
+    description: Admin economy and item tools
     default: op
+  novarig.raid:
+    description: Future raid participation
+    default: false
   novarig.admin.*:
     description: All admin nodes
     default: op

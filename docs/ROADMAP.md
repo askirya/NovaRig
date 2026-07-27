@@ -26,6 +26,8 @@
 
 ## Phase 1 — MVP Loop (см. `MVP_SPEC.md`)
 
+**Статус:** реализовано ядро в `plugin-core` (см. `docs/checklists/phase-1.md`). Hub-карта и soft ore regen — добить в 1.5.
+
 **Цель:** астероид + энергия-радиус + Solar Mk.I + ledger + аукцион + туториал.
 
 ### Deliverables

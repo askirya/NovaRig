@@ -1,0 +1,206 @@
+package com.novarig.island;
+
+import com.novarig.bootstrap.PluginConfigs;
+import com.novarig.economy.Currency;
+import com.novarig.economy.InsufficientFundsException;
+import com.novarig.economy.LedgerReason;
+import com.novarig.economy.LedgerService;
+import com.novarig.notify.SystemNotify;
+import com.novarig.resource.CustomItems;
+import com.novarig.world.WorldService;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.math.BigDecimal;
+import java.util.Optional;
+import java.util.Random;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+public final class IslandService {
+    private final JavaPlugin plugin;
+    private final IslandRepository islands;
+    private final PluginConfigs.IslandSettings settings;
+    private final PluginConfigs.EconomySettings economy;
+    private final LedgerService ledger;
+    private final WorldService worlds;
+    private final CustomItems items;
+    private final SystemNotify notify;
+
+    public IslandService(
+            JavaPlugin plugin,
+            IslandRepository islands,
+            PluginConfigs configs,
+            LedgerService ledger,
+            WorldService worlds,
+            CustomItems items,
+            SystemNotify notify
+    ) {
+        this.plugin = plugin;
+        this.islands = islands;
+        this.settings = configs.islands();
+        this.economy = configs.economy();
+        this.ledger = ledger;
+        this.worlds = worlds;
+        this.items = items;
+        this.notify = notify;
+    }
+
+    public IslandRecord ensureIsland(Player player) {
+        return islands.findByPlayer(player.getUniqueId()).orElseGet(() -> createIsland(player));
+    }
+
+    public Optional<IslandRecord> find(UUID playerId) {
+        return islands.findByPlayer(playerId);
+    }
+
+    public Optional<IslandRecord> findAt(Location location) {
+        if (location.getWorld() == null) {
+            return Optional.empty();
+        }
+        return islands.findByLocation(
+                location.getWorld().getName(),
+                location.getBlockX(),
+                location.getBlockZ()
+        );
+    }
+
+    public void teleportHome(Player player) {
+        IslandRecord island = ensureIsland(player);
+        World world = worlds.islandWorld();
+        Location loc = new Location(world, island.centerX() + 0.5, island.centerY() + 2, island.centerZ() + 0.5);
+        player.teleport(loc);
+        notify.info(player, "Asteroid lock acquired • plot #" + island.plotIndex());
+    }
+
+    public void teleportHub(Player player) {
+        player.teleport(worlds.hubSpawn());
+        notify.info(player, "Nexus Station uplink established");
+    }
+
+    public boolean canBuild(Player player, Location location) {
+        Optional<IslandRecord> at = findAt(location);
+        if (at.isEmpty()) {
+            // Outside plots: only hub build deny for non-ops later; islands world protected
+            World world = location.getWorld();
+            if (world != null && world.getName().equals(settings.islandWorld())) {
+                return player.hasPermission("novarig.admin");
+            }
+            return true;
+        }
+        IslandRecord island = at.get();
+        if (island.playerId().equals(player.getUniqueId())) {
+            return true;
+        }
+        if (!island.shieldOn() && player.hasPermission("novarig.raid")) {
+            return true;
+        }
+        return player.hasPermission("novarig.admin");
+    }
+
+    public String shieldStatus(Player player) {
+        return find(player.getUniqueId())
+                .map(i -> i.shieldOn() ? "ON (default)" : "OFF (opt-in)")
+                .orElse("NO ISLAND");
+    }
+
+    public boolean expand(Player player) {
+        IslandRecord island = ensureIsland(player);
+        if (island.sizeChunks() >= settings.maxSizeChunks()) {
+            notify.warn(player, "Asteroid already at max size " + settings.maxSizeChunks() + "×" + settings.maxSizeChunks());
+            return false;
+        }
+        try {
+            ledger.debit(
+                    player.getUniqueId(),
+                    Currency.BNOVA,
+                    economy.islandExpandCostBnova(),
+                    LedgerReason.ISLAND_EXPAND,
+                    "island",
+                    "expand-" + (island.sizeChunks() + 1)
+            );
+        } catch (InsufficientFundsException e) {
+            notify.warn(player, "Need " + economy.islandExpandCostBnova().toPlainString() + " bNOVA to expand");
+            return false;
+        }
+        IslandRecord updated = island.withSize(island.sizeChunks() + 1);
+        islands.update(updated);
+        notify.info(player, "Asteroid expanded to " + updated.sizeChunks() + "×" + updated.sizeChunks() + " chunks");
+        return true;
+    }
+
+    /** Volcanic biome passive: 1 isotope dust / 10 min while owner online. */
+    public void tickVolcanicDrip() {
+        for (IslandRecord island : islands.findAll()) {
+            if (!"VOLCANIC".equalsIgnoreCase(island.biome())) {
+                continue;
+            }
+            Player player = plugin.getServer().getPlayer(island.playerId());
+            if (player == null || !player.isOnline()) {
+                continue;
+            }
+            player.getInventory().addItem(items.isotopeDust(1));
+            notify.quiet(player, "Volcanic seep • +1 Isotope Dust");
+        }
+    }
+
+    private IslandRecord createIsland(Player player) {
+        World world = worlds.islandWorld();
+        int plot = islands.nextPlotIndex();
+        int gap = settings.plotGapChunks() * 16;
+        int col = plot % 64;
+        int row = plot / 64;
+        int cx = col * gap;
+        int cz = row * gap;
+        int cy = 64;
+
+        pasteAsteroid(world, cx, cy, cz);
+
+        IslandRecord record = new IslandRecord(
+                player.getUniqueId(),
+                plot,
+                settings.sizeChunks(),
+                settings.biome(),
+                settings.shieldDefaultOn(),
+                world.getName(),
+                cx,
+                cy,
+                cz
+        );
+        islands.insert(record);
+
+        // Starter kit
+        player.getInventory().addItem(items.lunarRegolith(32), items.stellarQuartz(8), items.partsBasic(4));
+        notify.info(player, "Personal asteroid deployed • biome " + record.biome());
+        return record;
+    }
+
+    private void pasteAsteroid(World world, int cx, int cy, int cz) {
+        Random random = ThreadLocalRandom.current();
+        int radius = 10;
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    double dist = Math.sqrt(x * x + y * y + z * z);
+                    if (dist > radius) {
+                        continue;
+                    }
+                    Block block = world.getBlockAt(cx + x, cy + y, cz + z);
+                    if (dist > radius - 1.2 && y > 0) {
+                        block.setType(Material.COARSE_DIRT, false);
+                    } else if (random.nextDouble() < 0.04) {
+                        block.setType(Material.NETHER_QUARTZ_ORE, false);
+                    } else {
+                        block.setType(Material.END_STONE, false);
+                    }
+                }
+            }
+        }
+        world.getBlockAt(cx, cy + radius, cz).setType(Material.COARSE_DIRT, false);
+        world.getBlockAt(cx, cy + radius + 1, cz).setType(Material.AIR, false);
+    }
+}

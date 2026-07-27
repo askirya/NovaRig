@@ -40,15 +40,16 @@ Base package: `com.novarig`
 | `com.novarig.economy` | ✅ | `Currency`, `Wallet`, `LedgerService`, in-memory repo |
 | `com.novarig.player` | ✅ | `PlayerJoinListener` → ensure player/wallet |
 | `com.novarig.admin` | ✅ | `/novarig` command |
-| `com.novarig.island` | ⏳ | астероид, биом, shield |
-| `com.novarig.world` | ⏳ | hub, belts, portals |
-| `com.novarig.resource` | ⏳ | ore regen |
-| `com.novarig.generator` | ⏳ | generators tick |
-| `com.novarig.energy` | ⏳ | radius power |
-| `com.novarig.auction` | ⏳ | listings |
-| `com.novarig.ui` | ⏳ | HUD / GUI |
-| `com.novarig.notify` | ⏳ | anti-spam alerts |
-| `com.novarig.store` | ⏳ | AC / cosmetics |
+| `com.novarig.island` | ✅ | астероид, shield, expand, machine protection, generator GUI |
+| `com.novarig.world` | ✅ | island void world + hub resolve |
+| `com.novarig.resource` | ✅ | custom items + recipes |
+| `com.novarig.generator` | ✅ | solar_mk1 tick, interference, wear, collect/repair |
+| `com.novarig.energy` | ✅ | radius energy cores |
+| `com.novarig.auction` | ✅ | listings, buy/sell, NPC exchange |
+| `com.novarig.ui` | ✅ | scoreboard HUD |
+| `com.novarig.notify` | ✅ | anti-spam system messages |
+| `com.novarig.store` | ✅ | `/store` stub (no emit %) |
+| `com.novarig.tutorial` | ✅ | 6-step onboarding flags |
 | `com.novarig.security` | ⏳ | rate limits |
 
 `Module` interface готов для подключения фич-модулей в Phase 1+.

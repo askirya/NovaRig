@@ -52,12 +52,12 @@
 
 ## Следующий конкретный шаг
 
-**Phase 0 закрыт по чеклисту.** Дальше — **Phase 1 / MVP** (`docs/MVP_SPEC.md`):
+**Phase 1 ядро готово.** Дальше — **Phase 1.5** (`docs/ROADMAP.md`):
 
-1. Island service + hub world templates  
-2. Resource items + soft regen  
-3. `solar_mk1` + energy radius + generator tick + interference  
-4. Auction v1 + NPC limiter  
-5. HUD + generator GUI + `/nova` tabs  
+1. Статичный Nexus Hub world template  
+2. Soft ore regen на островах  
+3. `quantum_collector` + расход quartz  
+4. Улучшенный `/nova` chest GUI / auction chest terminal  
+5. Tutorial progress persist in DB  
 
 Не включать Polygon / Pass emit% / кабели.

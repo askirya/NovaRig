@@ -1,0 +1,12 @@
+world: novarig_islands
+hub-world: novarig_hub
+plot-gap-chunks: 8
+size-chunks: 3
+max-size-chunks: 7
+# MVP single biome: volcanic passive isotope drip handled in IslandService
+biome: VOLCANIC
+interference-radius: 48.0
+interference-penalty: 0.03
+wear-min-factor: 0.25
+generator-tick-seconds: 5
+shield-default-on: true

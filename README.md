@@ -5,8 +5,10 @@
 
 ## Статус
 
-**Phase 0 (foundation) — в разработке в коде.**  
-Плагин `plugin-core`: Postgres/Flyway ledger, join → wallet, `/novarig ping|bal`.
+**Phase 1 MVP — в коде** (`plugin-core`).  
+Острова, Energy Core, Solar Mk.I, тик/помехи/капы, аукцион, NPC, HUD, `/nova`.
+
+Phase 0 foundation включён.
 
 ## Документация
 
@@ -40,8 +42,10 @@ docker compose up -d postgres
 
 # 3) Положить JAR в plugins/ Paper-сервера
 # 4) Проверить config.yml (jdbc → 127.0.0.1:5432/novarig, user/pass novarig)
-# 5) Старт сервера → /novarig ping , /novarig bal
+# 5) Старт сервера → /novarig ping , /is home , /nova
 ```
+
+Полезные команды: `/auction`, `/npc`, `/store`, `/novarig give solar` (op).
 
 Без Postgres (только smoke, данные в RAM):
 
