@@ -116,6 +116,9 @@ public final class AuctionService {
             case ItemKeys.PARTS_BASIC -> items.partsBasic(amount);
             case ItemKeys.ENERGY_CORE -> items.energyCore(amount);
             case ItemKeys.SOLAR_MK1 -> items.solarMk1(amount);
+            case ItemKeys.SOLAR_MK1_PLUS -> items.solarMk1Plus(amount);
+            case ItemKeys.QUANTUM_COLLECTOR -> items.quantumCollector(amount);
+            case ItemKeys.CHUNK_LOADER -> items.chunkLoader(amount);
             default -> new ItemStack(Material.STONE, amount);
         };
     }

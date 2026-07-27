@@ -40,5 +40,23 @@ public final class RecipeRegistrar {
         parts.setIngredient('R', Material.COARSE_DIRT);
         parts.setIngredient('I', Material.IRON_INGOT);
         Bukkit.addRecipe(parts);
+
+        NamespacedKey quantumKey = new NamespacedKey(plugin, "quantum_collector");
+        Bukkit.removeRecipe(quantumKey);
+        ShapedRecipe quantum = new ShapedRecipe(quantumKey, items.quantumCollector(1));
+        quantum.shape("QQQ", "QDQ", "GGG");
+        quantum.setIngredient('Q', Material.QUARTZ);
+        quantum.setIngredient('D', Material.DIAMOND);
+        quantum.setIngredient('G', Material.GOLD_INGOT);
+        Bukkit.addRecipe(quantum);
+
+        NamespacedKey loaderKey = new NamespacedKey(plugin, "chunk_loader");
+        Bukkit.removeRecipe(loaderKey);
+        ShapedRecipe loader = new ShapedRecipe(loaderKey, items.chunkLoader(1));
+        loader.shape("IRI", "RER", "IRI");
+        loader.setIngredient('I', Material.IRON_INGOT);
+        loader.setIngredient('R', Material.REDSTONE);
+        loader.setIngredient('E', Material.ENDER_PEARL);
+        Bukkit.addRecipe(loader);
     }
 }

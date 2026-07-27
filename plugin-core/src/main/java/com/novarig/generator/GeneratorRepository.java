@@ -20,12 +20,15 @@ public interface GeneratorRepository {
     void updateTickState(
             long id,
             double wear,
+            int fuelAmount,
             BigDecimal accumulatedNova,
             BigDecimal accumulatedBnova,
             Instant lastProcessedAt,
             boolean energyOk,
             GeneratorStatus status
     );
+
+    void updateType(long id, String typeId);
 
     void clearAccumulated(long id);
 

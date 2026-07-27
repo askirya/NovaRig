@@ -10,6 +10,10 @@ public final class GeneratorTypeConfig {
     private final double wearPerMinute;
     private final String displayName;
     private final String placeMaterial;
+    /** Empty = no fuel. */
+    private final String fuelItemId;
+    private final double fuelPerMinute;
+    private final int maxFuel;
 
     public GeneratorTypeConfig(
             String id,
@@ -18,7 +22,10 @@ public final class GeneratorTypeConfig {
             boolean requiresSky,
             double wearPerMinute,
             String displayName,
-            String placeMaterial
+            String placeMaterial,
+            String fuelItemId,
+            double fuelPerMinute,
+            int maxFuel
     ) {
         this.id = id;
         this.basePerMinute = basePerMinute;
@@ -27,6 +34,9 @@ public final class GeneratorTypeConfig {
         this.wearPerMinute = wearPerMinute;
         this.displayName = displayName;
         this.placeMaterial = placeMaterial;
+        this.fuelItemId = fuelItemId == null ? "" : fuelItemId;
+        this.fuelPerMinute = fuelPerMinute;
+        this.maxFuel = maxFuel;
     }
 
     public String id() {
@@ -55,5 +65,21 @@ public final class GeneratorTypeConfig {
 
     public String placeMaterial() {
         return placeMaterial;
+    }
+
+    public String fuelItemId() {
+        return fuelItemId;
+    }
+
+    public boolean requiresFuel() {
+        return !fuelItemId.isBlank() && fuelPerMinute > 0;
+    }
+
+    public double fuelPerMinute() {
+        return fuelPerMinute;
+    }
+
+    public int maxFuel() {
+        return maxFuel;
     }
 }

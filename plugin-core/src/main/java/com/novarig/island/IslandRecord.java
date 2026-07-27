@@ -1,6 +1,5 @@
 package com.novarig.island;
 
-import java.util.Optional;
 import java.util.UUID;
 
 public final class IslandRecord {
@@ -13,6 +12,7 @@ public final class IslandRecord {
     private final int centerX;
     private final int centerY;
     private final int centerZ;
+    private final String displayName;
 
     public IslandRecord(
             UUID playerId,
@@ -23,7 +23,8 @@ public final class IslandRecord {
             String world,
             int centerX,
             int centerY,
-            int centerZ
+            int centerZ,
+            String displayName
     ) {
         this.playerId = playerId;
         this.plotIndex = plotIndex;
@@ -34,6 +35,7 @@ public final class IslandRecord {
         this.centerX = centerX;
         this.centerY = centerY;
         this.centerZ = centerZ;
+        this.displayName = displayName;
     }
 
     public UUID playerId() {
@@ -72,6 +74,10 @@ public final class IslandRecord {
         return centerZ;
     }
 
+    public String displayName() {
+        return displayName;
+    }
+
     public int halfBlocks() {
         return (sizeChunks * 16) / 2;
     }
@@ -86,10 +92,14 @@ public final class IslandRecord {
     }
 
     public IslandRecord withSize(int sizeChunks) {
-        return new IslandRecord(playerId, plotIndex, sizeChunks, biome, shieldOn, world, centerX, centerY, centerZ);
+        return new IslandRecord(playerId, plotIndex, sizeChunks, biome, shieldOn, world, centerX, centerY, centerZ, displayName);
     }
 
     public IslandRecord withShield(boolean on) {
-        return new IslandRecord(playerId, plotIndex, sizeChunks, biome, on, world, centerX, centerY, centerZ);
+        return new IslandRecord(playerId, plotIndex, sizeChunks, biome, on, world, centerX, centerY, centerZ, displayName);
+    }
+
+    public IslandRecord withName(String name) {
+        return new IslandRecord(playerId, plotIndex, sizeChunks, biome, shieldOn, world, centerX, centerY, centerZ, name);
     }
 }

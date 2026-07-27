@@ -5,6 +5,7 @@ import com.novarig.notify.SystemNotify;
 import com.novarig.resource.CustomItems;
 import com.novarig.resource.ItemKeys;
 import com.novarig.tutorial.TutorialService;
+import com.novarig.world.ChunkLoaderService;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -22,6 +23,7 @@ import org.bukkit.inventory.ItemStack;
 public final class ProtectionAndMachineListener implements Listener {
     private final IslandService islands;
     private final GeneratorService generators;
+    private final ChunkLoaderService chunkLoaders;
     private final CustomItems items;
     private final SystemNotify notify;
     private final TutorialService tutorial;
@@ -30,6 +32,7 @@ public final class ProtectionAndMachineListener implements Listener {
     public ProtectionAndMachineListener(
             IslandService islands,
             GeneratorService generators,
+            ChunkLoaderService chunkLoaders,
             CustomItems items,
             SystemNotify notify,
             TutorialService tutorial,
@@ -37,6 +40,7 @@ public final class ProtectionAndMachineListener implements Listener {
     ) {
         this.islands = islands;
         this.generators = generators;
+        this.chunkLoaders = chunkLoaders;
         this.items = items;
         this.notify = notify;
         this.tutorial = tutorial;
@@ -61,7 +65,10 @@ public final class ProtectionAndMachineListener implements Listener {
         Block block = event.getBlockPlaced();
         boolean ok = switch (id.get()) {
             case ItemKeys.SOLAR_MK1 -> generators.placeGenerator(player, block, ItemKeys.SOLAR_MK1);
+            case ItemKeys.SOLAR_MK1_PLUS -> generators.placeGenerator(player, block, ItemKeys.SOLAR_MK1_PLUS);
+            case ItemKeys.QUANTUM_COLLECTOR -> generators.placeGenerator(player, block, ItemKeys.QUANTUM_COLLECTOR);
             case ItemKeys.ENERGY_CORE -> generators.placeEnergyCore(player, block);
+            case ItemKeys.CHUNK_LOADER -> chunkLoaders.place(player, block);
             default -> false;
         };
         if (ok && player.getGameMode() != GameMode.CREATIVE) {
@@ -81,11 +88,19 @@ public final class ProtectionAndMachineListener implements Listener {
 
         if (generators.at(block).isPresent()
                 || block.getType() == Material.SEA_LANTERN
-                || block.getType() == Material.GOLD_BLOCK) {
+                || block.getType() == Material.GOLD_BLOCK
+                || block.getType() == Material.DIAMOND_BLOCK) {
             generators.breakMachine(player, block, true);
         }
+        if (chunkLoaders.at(block).isPresent() || block.getType() == Material.LODESTONE) {
+            boolean wasLoader = chunkLoaders.at(block).isPresent();
+            chunkLoaders.breakAt(player, block);
+            if (wasLoader && player.getGameMode() != GameMode.CREATIVE) {
+                event.setDropItems(false);
+                block.getWorld().dropItemNaturally(block.getLocation(), items.chunkLoader(1));
+            }
+        }
 
-        // Regolith drop from coarse dirt on island
         if (block.getType() == Material.COARSE_DIRT && islands.findAt(block.getLocation()).isPresent()) {
             event.setDropItems(false);
             block.getWorld().dropItemNaturally(block.getLocation(), items.lunarRegolith(1));

@@ -10,3 +10,10 @@ interference-penalty: 0.03
 wear-min-factor: 0.25
 generator-tick-seconds: 5
 shield-default-on: true
+
+ore-regen:
+  enabled: true
+  interval-seconds: 120
+  attempts-per-island: 6
+  regolith-chance: 0.70
+  quartz-chance: 0.25

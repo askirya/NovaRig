@@ -22,7 +22,7 @@ public final class PostgresIslandRepository implements IslandRepository {
     @Override
     public Optional<IslandRecord> findByPlayer(UUID playerId) {
         String sql = """
-                SELECT player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z
+                SELECT player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z, display_name
                 FROM islands WHERE player_id = ?
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -40,9 +40,8 @@ public final class PostgresIslandRepository implements IslandRepository {
 
     @Override
     public Optional<IslandRecord> findByLocation(String world, int x, int z) {
-        // Load candidates in world then filter in Java (plot sizes vary).
         String sql = """
-                SELECT player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z
+                SELECT player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z, display_name
                 FROM islands WHERE world = ?
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -78,8 +77,8 @@ public final class PostgresIslandRepository implements IslandRepository {
     public IslandRecord insert(IslandRecord island) {
         String sql = """
                 INSERT INTO islands
-                (player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z, display_name)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             bind(ps, island);
@@ -94,7 +93,7 @@ public final class PostgresIslandRepository implements IslandRepository {
     public void update(IslandRecord island) {
         String sql = """
                 UPDATE islands SET size_chunks = ?, biome = ?, shield_on = ?,
-                world = ?, center_x = ?, center_y = ?, center_z = ?
+                world = ?, center_x = ?, center_y = ?, center_z = ?, display_name = ?
                 WHERE player_id = ?
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -105,7 +104,8 @@ public final class PostgresIslandRepository implements IslandRepository {
             ps.setInt(5, island.centerX());
             ps.setInt(6, island.centerY());
             ps.setInt(7, island.centerZ());
-            ps.setObject(8, island.playerId());
+            ps.setString(8, island.displayName());
+            ps.setObject(9, island.playerId());
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenceException("update island", e);
@@ -115,7 +115,7 @@ public final class PostgresIslandRepository implements IslandRepository {
     @Override
     public List<IslandRecord> findAll() {
         String sql = """
-                SELECT player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z
+                SELECT player_id, plot_index, size_chunks, biome, shield_on, world, center_x, center_y, center_z, display_name
                 FROM islands
                 """;
         try (Connection c = dataSource.getConnection();
@@ -141,9 +141,15 @@ public final class PostgresIslandRepository implements IslandRepository {
         ps.setInt(7, island.centerX());
         ps.setInt(8, island.centerY());
         ps.setInt(9, island.centerZ());
+        ps.setString(10, island.displayName());
     }
 
     private static IslandRecord map(ResultSet rs) throws SQLException {
+        String name = null;
+        try {
+            name = rs.getString("display_name");
+        } catch (SQLException ignored) {
+        }
         return new IslandRecord(
                 (UUID) rs.getObject("player_id"),
                 rs.getInt("plot_index"),
@@ -153,7 +159,8 @@ public final class PostgresIslandRepository implements IslandRepository {
                 rs.getString("world"),
                 rs.getInt("center_x"),
                 rs.getInt("center_y"),
-                rs.getInt("center_z")
+                rs.getInt("center_z"),
+                name
         );
     }
 }

@@ -49,6 +49,9 @@ public final class PluginConfigs {
                 economyYaml.getDouble("offline-emit-factor", 0.35),
                 economyYaml.getDouble("season-emit-multiplier", 1.0),
                 bd(economyYaml, "sinks.island-expand-bnova", "250"),
+                bd(economyYaml, "sinks.island-rename-bnova", "50"),
+                bd(economyYaml, "sinks.solar-upgrade-bnova", "100"),
+                economyYaml.getInt("sinks.solar-upgrade-parts", 4),
                 economyYaml.getDouble("auction.fee-rate", 0.03)
         );
 
@@ -73,10 +76,22 @@ public final class PluginConfigs {
                         s.getBoolean("requires-sky", true),
                         s.getDouble("wear-per-minute", 0.001),
                         s.getString("display-name", key),
-                        s.getString("place-material", "GOLD_BLOCK")
+                        s.getString("place-material", "GOLD_BLOCK"),
+                        s.getString("fuel-item", ""),
+                        s.getDouble("fuel-per-minute", 0),
+                        s.getInt("max-fuel", 64)
                 ));
             }
         }
+
+        ConfigurationSection regen = islandsYaml.getConfigurationSection("ore-regen");
+        OreRegenSettings oreRegen = new OreRegenSettings(
+                regen == null || regen.getBoolean("enabled", true),
+                regen == null ? 120 : regen.getInt("interval-seconds", 120),
+                regen == null ? 6 : regen.getInt("attempts-per-island", 6),
+                regen == null ? 0.70 : regen.getDouble("regolith-chance", 0.70),
+                regen == null ? 0.25 : regen.getDouble("quartz-chance", 0.25)
+        );
 
         IslandSettings islands = new IslandSettings(
                 islandsYaml.getString("world", "novarig_islands"),
@@ -89,7 +104,8 @@ public final class PluginConfigs {
                 islandsYaml.getDouble("interference-penalty", 0.03),
                 islandsYaml.getDouble("wear-min-factor", 0.25),
                 islandsYaml.getInt("generator-tick-seconds", 5),
-                islandsYaml.getBoolean("shield-default-on", true)
+                islandsYaml.getBoolean("shield-default-on", true),
+                oreRegen
         );
 
         AuctionSettings auction = new AuctionSettings(
@@ -106,8 +122,11 @@ public final class PluginConfigs {
     }
 
     private static FileConfiguration loadYaml(JavaPlugin plugin, String name) {
-        plugin.saveResource(name, false);
-        return YamlConfiguration.loadConfiguration(new File(plugin.getDataFolder(), name));
+        File file = new File(plugin.getDataFolder(), name);
+        if (!file.exists()) {
+            plugin.saveResource(name, false);
+        }
+        return YamlConfiguration.loadConfiguration(file);
     }
 
     private static BigDecimal bd(ConfigurationSection section, String path, String def) {
@@ -151,6 +170,9 @@ public final class PluginConfigs {
             double offlineEmitFactor,
             double seasonEmitMultiplier,
             BigDecimal islandExpandCostBnova,
+            BigDecimal islandRenameCostBnova,
+            BigDecimal solarUpgradeCostBnova,
+            int solarUpgradeParts,
             double auctionFeeRate
     ) {
     }
@@ -166,7 +188,17 @@ public final class PluginConfigs {
             double interferencePenalty,
             double wearMinFactor,
             int generatorTickSeconds,
-            boolean shieldDefaultOn
+            boolean shieldDefaultOn,
+            OreRegenSettings oreRegen
+    ) {
+    }
+
+    public record OreRegenSettings(
+            boolean enabled,
+            int intervalSeconds,
+            int attemptsPerIsland,
+            double regolithChance,
+            double quartzChance
     ) {
     }
 

@@ -4,7 +4,6 @@ import com.novarig.economy.Currency;
 import com.novarig.economy.InMemoryWalletRepository;
 import com.novarig.economy.LedgerReason;
 import com.novarig.economy.LedgerService;
-import com.novarig.bootstrap.PluginConfigs;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

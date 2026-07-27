@@ -3,13 +3,13 @@ version: ${version}
 main: com.novarig.NovaRigPlugin
 api-version: "1.21"
 authors: [NovaRig]
-description: Asteroid SkyBlock economy — Phase 1 MVP
+description: Asteroid SkyBlock economy — Phase 1.5
 website: https://github.com/askirya/NovaRig
 
 commands:
   novarig:
     description: NovaRig system commands
-    usage: /novarig <ping|bal|give|addbal|help>
+    usage: /novarig <ping|bal|give|addbal|inspect|help>
     aliases: [nr]
     permission: novarig.command
   nova:
@@ -19,7 +19,7 @@ commands:
     permission: novarig.command
   is:
     description: Asteroid island commands
-    usage: /is <home|info|expand>
+    usage: /is <home|info|expand|rename>
     aliases: [island, asteroid]
     permission: novarig.command
   spawn:

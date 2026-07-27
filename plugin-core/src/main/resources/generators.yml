@@ -11,6 +11,30 @@ types:
     base-per-minute: "0.05"
     energy-required: 1.0
     requires-sky: true
-    # No fuel in MVP — wear only (regolith not consumed per tick)
     wear-per-minute: 0.0008
     place-material: GOLD_BLOCK
+    fuel-item: ""
+    fuel-per-minute: 0
+    max-fuel: 0
+
+  solar_mk1_plus:
+    display-name: "Solar Panel Mk.I+"
+    base-per-minute: "0.07"
+    energy-required: 1.0
+    requires-sky: true
+    wear-per-minute: 0.0007
+    place-material: GOLD_BLOCK
+    fuel-item: ""
+    fuel-per-minute: 0
+    max-fuel: 0
+
+  quantum_collector:
+    display-name: "Quantum Collector"
+    base-per-minute: "0.30"
+    energy-required: 2.0
+    requires-sky: false
+    wear-per-minute: 0.0012
+    place-material: DIAMOND_BLOCK
+    fuel-item: stellar_quartz
+    fuel-per-minute: 0.2
+    max-fuel: 64

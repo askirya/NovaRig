@@ -4,6 +4,7 @@ import com.novarig.generator.GeneratorRecord;
 import com.novarig.generator.GeneratorService;
 import com.novarig.generator.GeneratorTypeConfig;
 import com.novarig.notify.SystemNotify;
+import com.novarig.resource.ItemKeys;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
@@ -46,16 +47,21 @@ public final class GeneratorGui implements Listener {
         Holder holder = new Holder(generatorId);
         Inventory inv = Bukkit.createInventory(holder, 27, Component.text("NovaRig Gen #" + generatorId, ACCENT));
         holder.inventory = inv;
-        inv.setItem(11, statusItem(g));
-        inv.setItem(13, button(Material.HOPPER, "Collect", "Move buffered tokens to wallet", NamedTextColor.AQUA));
-        inv.setItem(15, button(Material.ANVIL, "Repair", "Consumes Basic Parts", NamedTextColor.GOLD));
+        inv.setItem(10, statusItem(g));
+        inv.setItem(12, button(Material.HOPPER, "Collect", "Move buffered tokens to wallet", NamedTextColor.AQUA));
+        inv.setItem(14, button(Material.ANVIL, "Repair", "Consumes Basic Parts", NamedTextColor.GOLD));
+        inv.setItem(16, button(Material.QUARTZ, "Refuel +8", "Deposit fuel from inventory", NamedTextColor.LIGHT_PURPLE));
+        if (ItemKeys.SOLAR_MK1.equals(g.typeId())) {
+            inv.setItem(22, button(Material.NETHER_STAR, "Upgrade Mk.I+", "bNOVA + parts sink", NamedTextColor.YELLOW));
+        }
         player.openInventory(inv);
     }
 
     private ItemStack statusItem(GeneratorRecord g) {
         ItemStack stack = new ItemStack(Material.PAPER);
         ItemMeta meta = stack.getItemMeta();
-        String typeName = generators.type(g.typeId()).map(GeneratorTypeConfig::displayName).orElse(g.typeId());
+        GeneratorTypeConfig type = generators.type(g.typeId()).orElse(null);
+        String typeName = type == null ? g.typeId() : type.displayName();
         NamedTextColor color = switch (g.status()) {
             case ACTIVE -> NamedTextColor.GREEN;
             case DEGRADED -> NamedTextColor.YELLOW;
@@ -63,14 +69,18 @@ public final class GeneratorGui implements Listener {
         };
         double eff = generators.interferenceFactor(g) * 100.0;
         meta.displayName(Component.text("Status: " + g.status().name(), color));
-        meta.lore(List.of(
+        List<Component> lore = new java.util.ArrayList<>(List.of(
                 Component.text(typeName, ACCENT),
                 Component.text(String.format("Efficiency (interference): %.1f%%", eff), NamedTextColor.GRAY),
                 Component.text(String.format("Wear: %.1f%%", g.wear() * 100.0), NamedTextColor.GRAY),
-                Component.text("Energy: " + (g.energyOk() ? "OK" : "NONE"), NamedTextColor.GRAY),
+                Component.text("Energy/Fuel OK: " + (g.energyOk() ? "YES" : "NO"), NamedTextColor.GRAY),
                 Component.text("Buffered NOVA: " + g.accumulatedNova().toPlainString(), NamedTextColor.WHITE),
                 Component.text("Buffered bNOVA: " + g.accumulatedBnova().toPlainString(), NamedTextColor.WHITE)
         ));
+        if (type != null && type.requiresFuel()) {
+            lore.add(Component.text("Fuel: " + g.fuelAmount() + "/" + type.maxFuel() + " (" + type.fuelItemId() + ")", NamedTextColor.LIGHT_PURPLE));
+        }
+        meta.lore(lore);
         stack.setItemMeta(meta);
         return stack;
     }
@@ -94,15 +104,21 @@ public final class GeneratorGui implements Listener {
             return;
         }
         int slot = event.getRawSlot();
-        if (slot == 13) {
+        if (slot == 12) {
             var result = generators.collect(player, holder.generatorId);
             if (!result.success()) {
                 notify.warn(player, result.message());
             }
             player.closeInventory();
-        } else if (slot == 15) {
+        } else if (slot == 14) {
             generators.repair(player, holder.generatorId);
-            player.closeInventory();
+            open(player, holder.generatorId);
+        } else if (slot == 16) {
+            generators.refuel(player, holder.generatorId, 8);
+            open(player, holder.generatorId);
+        } else if (slot == 22) {
+            generators.upgradeSolar(player, holder.generatorId);
+            open(player, holder.generatorId);
         }
     }
 

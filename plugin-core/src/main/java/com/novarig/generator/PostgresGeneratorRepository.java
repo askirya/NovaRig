@@ -26,9 +26,9 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
     public GeneratorRecord insert(GeneratorRecord draft) {
         String sql = """
                 INSERT INTO generators
-                (owner_id, type_id, world, x, y, z, wear, accumulated_nova, accumulated_bnova,
+                (owner_id, type_id, world, x, y, z, wear, fuel_amount, accumulated_nova, accumulated_bnova,
                  last_processed_at, energy_ok, status)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
@@ -39,17 +39,18 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
             ps.setInt(5, draft.y());
             ps.setInt(6, draft.z());
             ps.setDouble(7, draft.wear());
-            ps.setBigDecimal(8, draft.accumulatedNova());
-            ps.setBigDecimal(9, draft.accumulatedBnova());
-            ps.setTimestamp(10, Timestamp.from(draft.lastProcessedAt()));
-            ps.setBoolean(11, draft.energyOk());
-            ps.setString(12, draft.status().name());
+            ps.setInt(8, draft.fuelAmount());
+            ps.setBigDecimal(9, draft.accumulatedNova());
+            ps.setBigDecimal(10, draft.accumulatedBnova());
+            ps.setTimestamp(11, Timestamp.from(draft.lastProcessedAt()));
+            ps.setBoolean(12, draft.energyOk());
+            ps.setString(13, draft.status().name());
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
                 long id = rs.getLong(1);
                 return new GeneratorRecord(
                         id, draft.ownerId(), draft.typeId(), draft.world(), draft.x(), draft.y(), draft.z(),
-                        draft.wear(), draft.accumulatedNova(), draft.accumulatedBnova(),
+                        draft.wear(), draft.fuelAmount(), draft.accumulatedNova(), draft.accumulatedBnova(),
                         draft.lastProcessedAt(), draft.energyOk(), draft.status()
                 );
             }
@@ -91,6 +92,7 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
     public void updateTickState(
             long id,
             double wear,
+            int fuelAmount,
             BigDecimal accumulatedNova,
             BigDecimal accumulatedBnova,
             Instant lastProcessedAt,
@@ -98,21 +100,34 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
             GeneratorStatus status
     ) {
         String sql = """
-                UPDATE generators SET wear = ?, accumulated_nova = ?, accumulated_bnova = ?,
+                UPDATE generators SET wear = ?, fuel_amount = ?, accumulated_nova = ?, accumulated_bnova = ?,
                 last_processed_at = ?, energy_ok = ?, status = ?
                 WHERE id = ?
                 """;
         try (Connection c = dataSource.getConnection(); PreparedStatement ps = c.prepareStatement(sql)) {
             ps.setDouble(1, wear);
-            ps.setBigDecimal(2, accumulatedNova);
-            ps.setBigDecimal(3, accumulatedBnova);
-            ps.setTimestamp(4, Timestamp.from(lastProcessedAt));
-            ps.setBoolean(5, energyOk);
-            ps.setString(6, status.name());
-            ps.setLong(7, id);
+            ps.setInt(2, fuelAmount);
+            ps.setBigDecimal(3, accumulatedNova);
+            ps.setBigDecimal(4, accumulatedBnova);
+            ps.setTimestamp(5, Timestamp.from(lastProcessedAt));
+            ps.setBoolean(6, energyOk);
+            ps.setString(7, status.name());
+            ps.setLong(8, id);
             ps.executeUpdate();
         } catch (SQLException e) {
             throw new PersistenceException("updateTickState", e);
+        }
+    }
+
+    @Override
+    public void updateType(long id, String typeId) {
+        try (Connection c = dataSource.getConnection();
+             PreparedStatement ps = c.prepareStatement("UPDATE generators SET type_id = ? WHERE id = ?")) {
+            ps.setString(1, typeId);
+            ps.setLong(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenceException("updateType", e);
         }
     }
 
@@ -140,7 +155,6 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
 
     @Override
     public int countSameTypeNear(String typeId, String world, int x, int y, int z, double radius, Long excludeId) {
-        // Approximate with cube first then exact distance in SQL
         String sql = """
                 SELECT COUNT(*) FROM generators
                 WHERE type_id = ? AND world = ?
@@ -163,8 +177,7 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
             ps.setDouble(8, radius);
             try (ResultSet rs = ps.executeQuery()) {
                 rs.next();
-                int others = rs.getInt(1);
-                return others + 1; // include self for formula
+                return rs.getInt(1) + 1;
             }
         } catch (SQLException e) {
             throw new PersistenceException("countSameTypeNear", e);
@@ -201,6 +214,12 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
     }
 
     private static GeneratorRecord map(ResultSet rs) throws SQLException {
+        int fuel = 0;
+        try {
+            fuel = rs.getInt("fuel_amount");
+        } catch (SQLException ignored) {
+            // pre-migration safety
+        }
         return new GeneratorRecord(
                 rs.getLong("id"),
                 (UUID) rs.getObject("owner_id"),
@@ -210,6 +229,7 @@ public final class PostgresGeneratorRepository implements GeneratorRepository {
                 rs.getInt("y"),
                 rs.getInt("z"),
                 rs.getDouble("wear"),
+                fuel,
                 rs.getBigDecimal("accumulated_nova"),
                 rs.getBigDecimal("accumulated_bnova"),
                 rs.getTimestamp("last_processed_at").toInstant(),

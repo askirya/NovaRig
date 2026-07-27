@@ -3,9 +3,13 @@ package com.novarig.world;
 import com.novarig.bootstrap.PluginConfigs;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.WorldType;
+import org.bukkit.block.Block;
+import org.bukkit.block.Sign;
+import org.bukkit.block.sign.Side;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class WorldService {
@@ -23,10 +27,13 @@ public final class WorldService {
         islandWorld = ensureVoidWorld(settings.islandWorld());
         hubWorld = Bukkit.getWorld(settings.hubWorld());
         if (hubWorld == null) {
-            plugin.getLogger().warning("Hub world '" + settings.hubWorld()
-                    + "' missing — using island world spawn as temporary Nexus");
-            hubWorld = islandWorld;
+            plugin.getLogger().info("Creating procedural Nexus Hub world '" + settings.hubWorld() + "'");
+            hubWorld = ensureVoidWorld(settings.hubWorld());
+            buildHubStation(hubWorld);
+        } else if (hubWorld.getBlockAt(0, 63, 0).getType().isAir()) {
+            buildHubStation(hubWorld);
         }
+        hubWorld.setSpawnLocation(0, 65, 0);
     }
 
     public World islandWorld() {
@@ -38,7 +45,42 @@ public final class WorldService {
     }
 
     public Location hubSpawn() {
-        return hubWorld.getSpawnLocation().add(0.5, 0, 0.5);
+        return new Location(hubWorld, 0.5, 65, 0.5);
+    }
+
+    private void buildHubStation(World world) {
+        int y = 64;
+        for (int x = -12; x <= 12; x++) {
+            for (int z = -12; z <= 12; z++) {
+                world.getBlockAt(x, y, z).setType(Material.CYAN_TERRACOTTA, false);
+                if (Math.abs(x) == 12 || Math.abs(z) == 12) {
+                    world.getBlockAt(x, y + 1, z).setType(Material.LIGHT_BLUE_STAINED_GLASS_PANE, false);
+                }
+            }
+        }
+        // Terminal pads
+        placeTerminal(world, -6, y + 1, 0, "AUCTION", "/auction");
+        placeTerminal(world, 6, y + 1, 0, "NPC EXCHANGE", "/npc");
+        placeTerminal(world, 0, y + 1, -6, "BANK", "/nova wallet");
+        placeTerminal(world, 0, y + 1, 6, "ASTEROID GATE", "/is home");
+
+        world.getBlockAt(0, y + 1, 0).setType(Material.END_ROD, false);
+        world.getBlockAt(0, y + 2, 0).setType(Material.SEA_LANTERN, false);
+        plugin.getLogger().info("Nexus Hub platform generated at spawn");
+    }
+
+    private void placeTerminal(World world, int x, int y, int z, String title, String hint) {
+        Block base = world.getBlockAt(x, y - 1, z);
+        base.setType(Material.LODESTONE, false);
+        Block signBlock = world.getBlockAt(x, y, z);
+        signBlock.setType(Material.OAK_SIGN, false);
+        if (signBlock.getState() instanceof Sign sign) {
+            var side = sign.getSide(Side.FRONT);
+            side.line(0, net.kyori.adventure.text.Component.text("[NovaRig]"));
+            side.line(1, net.kyori.adventure.text.Component.text(title));
+            side.line(2, net.kyori.adventure.text.Component.text(hint));
+            sign.update(true, false);
+        }
     }
 
     private World ensureVoidWorld(String name) {

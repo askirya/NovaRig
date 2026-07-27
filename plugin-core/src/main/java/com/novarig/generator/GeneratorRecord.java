@@ -13,6 +13,7 @@ public final class GeneratorRecord {
     private final int y;
     private final int z;
     private final double wear;
+    private final int fuelAmount;
     private final BigDecimal accumulatedNova;
     private final BigDecimal accumulatedBnova;
     private final Instant lastProcessedAt;
@@ -28,6 +29,7 @@ public final class GeneratorRecord {
             int y,
             int z,
             double wear,
+            int fuelAmount,
             BigDecimal accumulatedNova,
             BigDecimal accumulatedBnova,
             Instant lastProcessedAt,
@@ -42,6 +44,7 @@ public final class GeneratorRecord {
         this.y = y;
         this.z = z;
         this.wear = wear;
+        this.fuelAmount = fuelAmount;
         this.accumulatedNova = accumulatedNova;
         this.accumulatedBnova = accumulatedBnova;
         this.lastProcessedAt = lastProcessedAt;
@@ -79,6 +82,10 @@ public final class GeneratorRecord {
 
     public double wear() {
         return wear;
+    }
+
+    public int fuelAmount() {
+        return fuelAmount;
     }
 
     public BigDecimal accumulatedNova() {

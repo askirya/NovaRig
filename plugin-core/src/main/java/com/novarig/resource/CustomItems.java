@@ -45,6 +45,18 @@ public final class CustomItems {
         return tagged(Material.GOLD_BLOCK, amount, ItemKeys.SOLAR_MK1, "Solar Panel Mk.I", "Passive $NOVA emitter");
     }
 
+    public ItemStack solarMk1Plus(int amount) {
+        return tagged(Material.GOLD_BLOCK, amount, ItemKeys.SOLAR_MK1_PLUS, "Solar Panel Mk.I+", "Upgraded solar emitter");
+    }
+
+    public ItemStack quantumCollector(int amount) {
+        return tagged(Material.DIAMOND_BLOCK, amount, ItemKeys.QUANTUM_COLLECTOR, "Quantum Collector", "Burns Stellar Quartz");
+    }
+
+    public ItemStack chunkLoader(int amount) {
+        return tagged(Material.LODESTONE, amount, ItemKeys.CHUNK_LOADER, "Chunk Loader", "Keeps chunk loaded for offline emit");
+    }
+
     public Optional<String> idOf(ItemStack stack) {
         if (stack == null || !stack.hasItemMeta()) {
             return Optional.empty();

@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 import java.util.UUID;
@@ -74,7 +75,10 @@ public final class IslandService {
         World world = worlds.islandWorld();
         Location loc = new Location(world, island.centerX() + 0.5, island.centerY() + 2, island.centerZ() + 0.5);
         player.teleport(loc);
-        notify.info(player, "Asteroid lock acquired • plot #" + island.plotIndex());
+        String label = island.displayName() == null || island.displayName().isBlank()
+                ? ("plot #" + island.plotIndex())
+                : island.displayName();
+        notify.info(player, "Asteroid lock acquired • " + label);
     }
 
     public void teleportHub(Player player) {
@@ -133,6 +137,35 @@ public final class IslandService {
         return true;
     }
 
+    public boolean rename(Player player, String rawName) {
+        IslandRecord island = ensureIsland(player);
+        String name = rawName == null ? "" : rawName.trim().replaceAll("\\s+", " ");
+        if (name.length() < 3 || name.length() > 24) {
+            notify.warn(player, "Name must be 3–24 characters");
+            return false;
+        }
+        try {
+            ledger.debit(
+                    player.getUniqueId(),
+                    Currency.BNOVA,
+                    economy.islandRenameCostBnova(),
+                    LedgerReason.OTHER,
+                    "island",
+                    "rename"
+            );
+        } catch (InsufficientFundsException e) {
+            notify.warn(player, "Need " + economy.islandRenameCostBnova().toPlainString() + " bNOVA to rename");
+            return false;
+        }
+        islands.update(island.withName(name));
+        notify.info(player, "Asteroid redesignated • " + name);
+        return true;
+    }
+
+    public List<IslandRecord> allIslands() {
+        return islands.findAll();
+    }
+
     /** Volcanic biome passive: 1 isotope dust / 10 min while owner online. */
     public void tickVolcanicDrip() {
         for (IslandRecord island : islands.findAll()) {
@@ -169,7 +202,8 @@ public final class IslandService {
                 world.getName(),
                 cx,
                 cy,
-                cz
+                cz,
+                player.getName() + "-Rig"
         );
         islands.insert(record);
 

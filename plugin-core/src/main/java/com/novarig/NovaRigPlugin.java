@@ -27,6 +27,7 @@ import com.novarig.island.InMemoryIslandRepository;
 import com.novarig.island.IslandCommand;
 import com.novarig.island.IslandRepository;
 import com.novarig.island.IslandService;
+import com.novarig.island.OreRegenService;
 import com.novarig.island.PostgresIslandRepository;
 import com.novarig.island.ProtectionAndMachineListener;
 import com.novarig.island.ShieldCommand;
@@ -40,9 +41,12 @@ import com.novarig.resource.RecipeRegistrar;
 import com.novarig.store.StoreCommand;
 import com.novarig.tutorial.TutorialService;
 import com.novarig.ui.HudService;
+import com.novarig.world.ChunkLoaderService;
 import com.novarig.world.WorldService;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import javax.sql.DataSource;
 
 public final class NovaRigPlugin extends JavaPlugin {
     private Database database;
@@ -62,9 +66,10 @@ public final class NovaRigPlugin extends JavaPlugin {
         GeneratorRepository generatorRepository;
         EnergyRepository energyRepository;
         AuctionRepository auctionRepository;
+        DataSource dataSource = null;
 
         if (dbConfig.memoryMode()) {
-            getLogger().warning("database.memory-mode=true — non-persistent Phase 1 data");
+            getLogger().warning("database.memory-mode=true — non-persistent Phase 1.5 data");
             walletRepository = new InMemoryWalletRepository();
             islandRepository = new InMemoryIslandRepository();
             generatorRepository = new InMemoryGeneratorRepository();
@@ -84,16 +89,17 @@ public final class NovaRigPlugin extends JavaPlugin {
                 getServer().getPluginManager().disablePlugin(this);
                 return;
             }
-            walletRepository = new PostgresWalletRepository(database.dataSource());
-            islandRepository = new PostgresIslandRepository(database.dataSource());
-            generatorRepository = new PostgresGeneratorRepository(database.dataSource());
-            energyRepository = new PostgresEnergyRepository(database.dataSource());
-            auctionRepository = new PostgresAuctionRepository(database.dataSource());
+            dataSource = database.dataSource();
+            walletRepository = new PostgresWalletRepository(dataSource);
+            islandRepository = new PostgresIslandRepository(dataSource);
+            generatorRepository = new PostgresGeneratorRepository(dataSource);
+            energyRepository = new PostgresEnergyRepository(dataSource);
+            auctionRepository = new PostgresAuctionRepository(dataSource);
         }
 
         ledgerService = new LedgerService(walletRepository);
         SystemNotify notify = new SystemNotify();
-        TutorialService tutorial = new TutorialService(notify);
+        TutorialService tutorial = new TutorialService(notify, dataSource);
         ItemKeys itemKeys = new ItemKeys(this);
         CustomItems items = new CustomItems(itemKeys);
         new RecipeRegistrar(this, items).register();
@@ -110,6 +116,9 @@ public final class NovaRigPlugin extends JavaPlugin {
                 generatorRepository, energyRepository, configs, caps, ledgerService, items, notify, tutorial
         );
         islandService = new IslandService(this, islandRepository, configs, ledgerService, worlds, items, notify);
+        ChunkLoaderService chunkLoaders = new ChunkLoaderService(this, notify, dataSource);
+        chunkLoaders.loadAllTickets();
+
         AuctionService auctionService = new AuctionService(
                 auctionRepository, ledgerService, configs, items, notify, tutorial
         );
@@ -118,15 +127,17 @@ public final class NovaRigPlugin extends JavaPlugin {
         );
         hudService = new HudService(ledgerService, generatorService);
         GeneratorGui generatorGui = new GeneratorGui(generatorService, notify);
+        OreRegenService oreRegen = new OreRegenService(this, islandService, configs);
 
         getServer().getPluginManager().registerEvents(
-                new PlayerJoinListener(walletRepository, islandService, hudService), this);
+                new PlayerJoinListener(walletRepository, islandService, hudService, tutorial), this);
         getServer().getPluginManager().registerEvents(
-                new ProtectionAndMachineListener(islandService, generatorService, items, notify, tutorial, generatorGui),
+                new ProtectionAndMachineListener(
+                        islandService, generatorService, chunkLoaders, items, notify, tutorial, generatorGui),
                 this);
         getServer().getPluginManager().registerEvents(generatorGui, this);
 
-        bind("novarig", new NovaRigCommand(ledgerService, items, notify));
+        bind("novarig", new NovaRigCommand(ledgerService, generatorService, islandService, items, notify));
         bind("nova", new NovaMenuCommand(ledgerService, generatorService, islandService, notify));
         bind("is", new IslandCommand(islandService, notify));
         bind("spawn", (sender, command, label, args) -> {
@@ -146,10 +157,12 @@ public final class NovaRigPlugin extends JavaPlugin {
             getServer().getOnlinePlayers().forEach(hudService::refresh);
         }, tickSeconds * 20L, tickSeconds * 20L);
 
-        // Volcanic drip every 10 minutes
         getServer().getScheduler().runTaskTimer(this, islandService::tickVolcanicDrip, 20L * 60 * 10, 20L * 60 * 10);
 
-        getLogger().info("NovaRig Phase 1 MVP online");
+        int regenSeconds = Math.max(30, configs.islands().oreRegen().intervalSeconds());
+        getServer().getScheduler().runTaskTimer(this, oreRegen::tick, regenSeconds * 20L, regenSeconds * 20L);
+
+        getLogger().info("NovaRig Phase 1.5 online");
     }
 
     private void bind(String name, org.bukkit.command.CommandExecutor executor) {

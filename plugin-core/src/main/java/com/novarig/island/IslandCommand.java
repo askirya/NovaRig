@@ -42,9 +42,19 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
                 islands.expand(player);
                 yield true;
             }
+            case "rename" -> {
+                if (args.length < 2) {
+                    notify.info(player, "Usage: /is rename <name>");
+                    yield true;
+                }
+                String name = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
+                islands.rename(player, name);
+                yield true;
+            }
             case "info" -> {
                 islands.find(player.getUniqueId()).ifPresentOrElse(
-                        i -> notify.info(player, "Plot #" + i.plotIndex()
+                        i -> notify.info(player, (i.displayName() == null ? "Unnamed" : i.displayName())
+                                + " • Plot #" + i.plotIndex()
                                 + " • " + i.sizeChunks() + "×" + i.sizeChunks()
                                 + " • biome " + i.biome()
                                 + " • shield " + (i.shieldOn() ? "ON" : "OFF")),
@@ -53,7 +63,7 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
                 yield true;
             }
             default -> {
-                notify.info(player, "Usage: /is home|info|expand");
+                notify.info(player, "Usage: /is home|info|expand|rename <name>");
                 yield true;
             }
         };
@@ -67,7 +77,7 @@ public final class IslandCommand implements CommandExecutor, TabCompleter {
             @NotNull String[] args
     ) {
         if (args.length == 1) {
-            return List.of("home", "info", "expand").stream()
+            return List.of("home", "info", "expand", "rename").stream()
                     .filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }

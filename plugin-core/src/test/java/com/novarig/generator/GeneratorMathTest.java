@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class InterferenceCalculatorTest {
+class GeneratorMathTest {
     @Test
     void singleGeneratorNoPenalty() {
         assertEquals(1.0, InterferenceCalculator.factor(1, 0.03), 1e-9);
@@ -22,6 +22,22 @@ class InterferenceCalculatorTest {
     @Test
     void threeGeneratorsCompound() {
         assertEquals(0.97 * 0.97, InterferenceCalculator.factor(3, 0.03), 1e-9);
+    }
+}
+
+class FuelCalculatorTest {
+    @Test
+    void consumesCeilUnits() {
+        assertEquals(1, FuelCalculator.consume(10, 0.2, 60));
+        assertEquals(0, FuelCalculator.consume(0, 0.2, 60));
+        assertEquals(2, FuelCalculator.consume(2, 1.0, 90));
+    }
+
+    @Test
+    void fuelGate() {
+        assertTrue(FuelCalculator.hasFuelForTick(0, false));
+        assertTrue(!FuelCalculator.hasFuelForTick(0, true));
+        assertTrue(FuelCalculator.hasFuelForTick(1, true));
     }
 }
 
