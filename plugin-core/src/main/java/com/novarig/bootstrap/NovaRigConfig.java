@@ -8,19 +8,31 @@ public final class NovaRigConfig {
     private final String dbPassword;
     private final int poolSize;
     private final boolean memoryMode;
+    private final String resourcePackUrl;
+    private final String resourcePackSha1;
+    private final boolean resourcePackRequired;
+    private final String resourcePackPrompt;
 
     public NovaRigConfig(
             String jdbcUrl,
             String dbUsername,
             String dbPassword,
             int poolSize,
-            boolean memoryMode
+            boolean memoryMode,
+            String resourcePackUrl,
+            String resourcePackSha1,
+            boolean resourcePackRequired,
+            String resourcePackPrompt
     ) {
         this.jdbcUrl = jdbcUrl;
         this.dbUsername = dbUsername;
         this.dbPassword = dbPassword;
         this.poolSize = poolSize;
         this.memoryMode = memoryMode;
+        this.resourcePackUrl = resourcePackUrl;
+        this.resourcePackSha1 = resourcePackSha1;
+        this.resourcePackRequired = resourcePackRequired;
+        this.resourcePackPrompt = resourcePackPrompt;
     }
 
     public static NovaRigConfig from(FileConfiguration config) {
@@ -29,7 +41,14 @@ public final class NovaRigConfig {
                 config.getString("database.username", "novarig"),
                 config.getString("database.password", "novarig"),
                 config.getInt("database.pool-size", 5),
-                config.getBoolean("database.memory-mode", false)
+                config.getBoolean("database.memory-mode", false),
+                config.getString("resource-pack.url", ""),
+                config.getString("resource-pack.sha1", ""),
+                config.getBoolean("resource-pack.required", false),
+                config.getString(
+                        "resource-pack.prompt",
+                        "NovaRig industrial textures — accept the resource pack for machine icons."
+                )
         );
     }
 
@@ -51,5 +70,25 @@ public final class NovaRigConfig {
 
     public boolean memoryMode() {
         return memoryMode;
+    }
+
+    public String resourcePackUrl() {
+        return resourcePackUrl;
+    }
+
+    public String resourcePackSha1() {
+        return resourcePackSha1;
+    }
+
+    public boolean resourcePackRequired() {
+        return resourcePackRequired;
+    }
+
+    public String resourcePackPrompt() {
+        return resourcePackPrompt;
+    }
+
+    public boolean hasResourcePack() {
+        return resourcePackUrl != null && !resourcePackUrl.isBlank();
     }
 }

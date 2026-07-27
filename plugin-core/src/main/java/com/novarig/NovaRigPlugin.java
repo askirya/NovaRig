@@ -173,7 +173,7 @@ public final class NovaRigPlugin extends JavaPlugin {
         OreRegenService oreRegen = new OreRegenService(this, islandService, configs);
 
         getServer().getPluginManager().registerEvents(
-                new PlayerJoinListener(walletRepository, islandService, hudService, tutorial), this);
+                new PlayerJoinListener(walletRepository, islandService, hudService, tutorial, dbConfig, notify), this);
         getServer().getPluginManager().registerEvents(
                 new ProtectionAndMachineListener(
                         islandService, generatorService, chunkLoaders, autoDrills, items, notify, tutorial,

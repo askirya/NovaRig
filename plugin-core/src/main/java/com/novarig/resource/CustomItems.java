@@ -5,6 +5,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
@@ -14,6 +15,7 @@ import java.util.Optional;
 
 public final class CustomItems {
     private static final TextColor ACCENT = TextColor.color(0x4FC3F7);
+    private static final String PACK_NAMESPACE = "novarig";
 
     private final ItemKeys keys;
 
@@ -110,6 +112,8 @@ public final class CustomItems {
                 Component.text("ID: " + id, NamedTextColor.DARK_GRAY).decoration(TextDecoration.ITALIC, false)
         ));
         meta.getPersistentDataContainer().set(keys.itemId(), PersistentDataType.STRING, id);
+        // 1.21.4+: inventory/hand use NovaRig pack models (placed world blocks stay vanilla materials)
+        meta.setItemModel(new NamespacedKey(PACK_NAMESPACE, id));
         stack.setItemMeta(meta);
         return stack;
     }

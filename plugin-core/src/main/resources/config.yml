@@ -1,4 +1,4 @@
-# NovaRig Phase 0 configuration
+# NovaRig configuration
 # Prefer environment-backed secrets in production; do not commit real passwords.
 
 database:
@@ -8,3 +8,12 @@ database:
   username: novarig
   password: novarig
   pool-size: 5
+
+# Optional: force-send industrial resource pack on join.
+# Build zip:  (cd resource-pack && zip -r ../server/resource-pack/NovaRig.zip .)
+# Host the zip (HTTPS), paste URL + sha1 below. Leave url empty to skip.
+resource-pack:
+  url: ""
+  sha1: ""
+  required: false
+  prompt: "NovaRig industrial textures — accept for machine / item icons."
