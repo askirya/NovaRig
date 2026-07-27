@@ -1,0 +1,39 @@
+# Season / event knobs — reloadable without emit P2W from Pass
+
+season:
+  id: "galactic-era-1"
+  name: "Galactic Era I"
+  # Applied to generator gross emit (halving only with content pack)
+  emit-multiplier: 1.0
+  # Seasonal craftable resource id (cosmetic/progress, not withdrawable power)
+  resource-id: "photon_shard"
+  resource-display: "Photon Shard"
+
+events:
+  meteor:
+    enabled: true
+    interval-minutes: 45
+    duration-seconds: 90
+    blocks-per-island: 8
+
+pass:
+  # AC costs — admin /novarig addbal AC; real web store later
+  price-ac: 500
+  duration-days: 30
+  # QoL only — NEVER emit %
+  autoscollect: true
+  extra-auction-slots: 5
+  hud-frame: violet
+  free-repair-daily: true
+
+raids:
+  enabled: true
+  entry-fee-nova: "25"
+  steal-ratio: 0.35
+  defender-bonus-nova: "40"
+  cooldown-hours: 6
+
+corporations:
+  create-cost-bnova: "200"
+  max-members: 12
+  warehouse-slot-cap: 20

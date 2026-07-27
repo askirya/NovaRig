@@ -1,0 +1,60 @@
+# Generator + energy definitions
+
+energy:
+  core-output: 5.0
+  core-radius: 16.0
+  place-material: SEA_LANTERN
+  # Island-wide priority allocation among radius-linked gens
+  priority-allocation: true
+  rtg-output: 12.0
+  rtg-radius: 10.0
+  rtg-place-material: REDSTONE_LAMP
+
+types:
+  solar_mk1:
+    display-name: "Solar Panel Mk.I"
+    base-per-minute: "0.05"
+    energy-required: 1.0
+    requires-sky: true
+    wear-per-minute: 0.0008
+    place-material: GOLD_BLOCK
+    fuel-item: ""
+    fuel-per-minute: 0
+    max-fuel: 0
+    default-priority: 3
+
+  solar_mk1_plus:
+    display-name: "Solar Panel Mk.I+"
+    base-per-minute: "0.07"
+    energy-required: 1.0
+    requires-sky: true
+    wear-per-minute: 0.0007
+    place-material: GOLD_BLOCK
+    fuel-item: ""
+    fuel-per-minute: 0
+    max-fuel: 0
+    default-priority: 4
+
+  quantum_collector:
+    display-name: "Quantum Collector"
+    base-per-minute: "0.30"
+    energy-required: 2.0
+    requires-sky: false
+    wear-per-minute: 0.0012
+    place-material: DIAMOND_BLOCK
+    fuel-item: stellar_quartz
+    fuel-per-minute: 0.2
+    max-fuel: 64
+    default-priority: 6
+
+  fusion_reactor:
+    display-name: "Fusion Reactor"
+    base-per-minute: "1.20"
+    energy-required: 4.0
+    requires-sky: false
+    wear-per-minute: 0.0015
+    place-material: EMERALD_BLOCK
+    fuel-item: deuterium_cell
+    fuel-per-minute: 0.15
+    max-fuel: 32
+    default-priority: 9
