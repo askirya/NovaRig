@@ -13,41 +13,45 @@
 | Admin site / store | отдельный веб (позже) | AC покупки |
 | Chain | Polygon (Phase 4) | низкий gas; не в MVP |
 
-Монорепо-ориентир:
+Монорепо:
 
 ```
 /workspace
   README.md
-  docs/                 # этот план
-  server/               # paper config templates (позже)
-  plugin-core/          # основный плагин NovaRig
-  plugin-api/           # API для аддонов (корпорации и т.д.)
-  web/                  # store + dashboard (Phase 3+)
-  contracts/            # Solidity (Phase 4)
+  docs/
+  docker-compose.yml          # Postgres (+ Redis profile full)
+  settings.gradle.kts
+  plugin-core/                # основной плагин NovaRig (Phase 0+)
+  plugin-api/                 # позже
+  server/                     # paper templates (позже)
+  web/                        # store + dashboard (Phase 3+)
+  contracts/                  # Solidity (Phase 4)
 ```
 
-## Модули плагина `plugin-core`
+## Пакеты `plugin-core` (факт Phase 0)
 
-```
-novarig/
-  bootstrap/          # enable, DI, config load
-  persistence/        # repos, migrations
-  player/             # profile, wallet link stub
-  island/             # астероид, биом, shield, expand
-  world/              # hub, belts, portals
-  resource/           # ore regen, drops
-  generator/          # place, tick, fuel, wear, interference
-  energy/             # producers, radius power (MVP)
-  economy/            # bNOVA / NOVA ledger, caps, sinks
-  auction/            # listings, fees
-  ui/                 # HUD, GUIs (Adventure + ChestMenu / PacketEvents)
-  notify/             # anti-spam alerts
-  store/              # AC balance, cosmetics, pass flags
-  admin/              # commands, economy inspect
-  security/           # rate limits, exploit guards
-```
+Base package: `com.novarig`
 
-Каждый модуль: package + `Module` interface `onEnable` / `onDisable` / tick hooks.
+| Package | Статус | Назначение |
+|---|---|---|
+| `com.novarig` | ✅ | `NovaRigPlugin` entrypoint |
+| `com.novarig.bootstrap` | ✅ | `NovaRigConfig`, `Module` |
+| `com.novarig.persistence` | ✅ | `Database`, `PostgresWalletRepository`, Flyway |
+| `com.novarig.economy` | ✅ | `Currency`, `Wallet`, `LedgerService`, in-memory repo |
+| `com.novarig.player` | ✅ | `PlayerJoinListener` → ensure player/wallet |
+| `com.novarig.admin` | ✅ | `/novarig` command |
+| `com.novarig.island` | ⏳ | астероид, биом, shield |
+| `com.novarig.world` | ⏳ | hub, belts, portals |
+| `com.novarig.resource` | ⏳ | ore regen |
+| `com.novarig.generator` | ⏳ | generators tick |
+| `com.novarig.energy` | ⏳ | radius power |
+| `com.novarig.auction` | ⏳ | listings |
+| `com.novarig.ui` | ⏳ | HUD / GUI |
+| `com.novarig.notify` | ⏳ | anti-spam alerts |
+| `com.novarig.store` | ⏳ | AC / cosmetics |
+| `com.novarig.security` | ⏳ | rate limits |
+
+`Module` interface готов для подключения фич-модулей в Phase 1+.
 
 ## Тик генераторов
 

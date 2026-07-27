@@ -50,6 +50,14 @@
 
 Никогда не режем: ledger, caps, щит по умолчанию, запрет P2W emit.
 
-## Следующий конкретный шаг после этого плана
+## Следующий конкретный шаг
 
-**Phase 0:** создать `plugin-core` Gradle-проект под Paper, пустой listener Join → create wallet, Flyway migration, `/novarig ping`.
+**Phase 0 закрыт по чеклисту.** Дальше — **Phase 1 / MVP** (`docs/MVP_SPEC.md`):
+
+1. Island service + hub world templates  
+2. Resource items + soft regen  
+3. `solar_mk1` + energy radius + generator tick + interference  
+4. Auction v1 + NPC limiter  
+5. HUD + generator GUI + `/nova` tabs  
+
+Не включать Polygon / Pass emit% / кабели.
