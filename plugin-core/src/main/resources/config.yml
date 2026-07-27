@@ -1,0 +1,22 @@
+# NovaRig configuration
+# Prefer environment-backed secrets in production; do not commit real passwords.
+
+database:
+  # Set true only for local smoke without Postgres (balances reset on restart).
+  memory-mode: false
+  jdbc-url: jdbc:postgresql://127.0.0.1:5432/novarig
+  username: novarig
+  password: novarig
+  pool-size: 5
+
+# Resource pack: industrial item icons.
+# serve=true starts a tiny HTTP server so you do NOT need an external CDN URL.
+# Remote players must reach public-host:port (set your public IP / domain).
+resource-pack:
+  serve: true
+  port: 8163
+  public-host: ""   # empty = try Bukkit IP, else 127.0.0.1 (local only)
+  url: ""           # if set, overrides built-in serve URL
+  sha1: ""          # optional override; otherwise computed from plugins/NovaRig/NovaRig.zip
+  required: false
+  prompt: "NovaRig industrial textures — accept for machine / item icons."
