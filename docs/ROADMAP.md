@@ -68,6 +68,8 @@
 
 ## Phase 2 — Power & Belts
 
+**Статус:** реализовано в коде (см. `docs/checklists/phase-2.md`).
+
 **Цель:** инженерия и риск-контент.
 
 ### Deliverables

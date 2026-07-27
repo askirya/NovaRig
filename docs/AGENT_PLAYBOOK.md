@@ -52,11 +52,12 @@
 
 ## Следующий конкретный шаг
 
-**Phase 1.5 готов.** Дальше — **Phase 2** (`docs/ROADMAP.md`):
+**Phase 2 готов.** Дальше — **Phase 3** (`docs/ROADMAP.md`):
 
-1. Кабели или advanced energy priorities  
-2. `fusion_reactor` + isotope → deuterium  
-3. Low-risk public belt + portal from hub  
-4. Биомы при создании острова  
+1. Корпорации v1  
+2. Opt-in рейды  
+3. Auction buy-orders / escrow  
+4. Store AC cosmetics + Pass без emit%  
+5. Сезоны / ивенты  
 
-Не включать Polygon / Pass emit%.
+Не включать Polygon.

@@ -5,8 +5,8 @@
 
 ## Статус
 
-**Phase 1.5 — mid-loop** в коде.  
-Quantum Collector (топливо), апгрейд Solar, rename/expand sinks, ore regen, Nexus Hub, Chunk Loader, `/novarig inspect`.
+**Phase 2 — power & belts** в коде.  
+Fusion + deuterium, energy priorities, RTG, Debris Field (`/belt`), 4 биома.
 
 ## Документация
 
@@ -43,9 +43,9 @@ docker compose up -d postgres
 # 5) Старт сервера → /novarig ping , /is home , /nova
 ```
 
-Полезные команды: `/auction`, `/npc`, `/store`, `/is rename`, `/novarig give quantum` (op).
+Полезные команды: `/belt`, `/nova power`, `/is biome ICE`, `/novarig give fusion`.
 
-При обновлении с Phase 1 удалите старые `plugins/NovaRig/{economy,generators,islands}.yml`, чтобы подтянуть новые defaults (или смержите вручную).
+При обновлении удалите старые `plugins/NovaRig/{economy,generators,islands}.yml`, чтобы подтянуть defaults.
 
 Без Postgres (только smoke, данные в RAM):
 
