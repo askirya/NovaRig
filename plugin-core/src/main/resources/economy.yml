@@ -1,0 +1,23 @@
+# Economy balance — all emit/sink numbers live here, not in code.
+
+split:
+  bound-ratio: 0.70   # 70% bNOVA / 30% NOVA from generators
+
+caps:
+  player-emit-per-hour: "15"
+  server-emit-per-hour: "2000"
+
+offline-emit-factor: 0.35
+season-emit-multiplier: 1.0
+
+sinks:
+  island-expand-bnova: "250"
+
+auction:
+  fee-rate: 0.03
+  max-listings-per-player: 10
+
+npc:
+  # Newbie exchanger: 1 lunar_regolith -> this much NOVA, daily item limit
+  regolith-price-nova: "0.05"
+  daily-limit: 64
